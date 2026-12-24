@@ -15,5 +15,6 @@ export const LESSONS = [
   { id: 'cold', when: (p) => p.journey.inWinter && p.journey.metres > 50, line: 'Winter takes your warmth. Villages keep fires' },
   { id: 'year', when: (p) => p.journey.year > 1, line: 'You crossed New Year: it is next year' },
   { id: 'longer', when: (p) => p.journey.year > 2, line: 'Winter grows every year. A Labour holds it back' },
+  { id: 'fly', when: (p) => p.saddle.riding === 'dragon', line: 'Fly round the lake and a year goes by' },
   { id: 'call', when: (p) => p.journey.labourYears.length === 1, line: 'Each way round lands you in another year' },
 ];

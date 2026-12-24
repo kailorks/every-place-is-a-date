@@ -10,7 +10,7 @@ import { builtPaint } from './how-built-things-are-painted.js';
 const ROOF = ['#8c3a3f', '#4a5a9c', '#b5633a', '#c8553a', '#3f8a5b', '#d9a441', '#3a78a8', '#c8553a', '#7a4a8c', '#a8482f', '#5a4a6a', '#9c3b3a'];
 const WALL = ['#e9e4f0', '#e4dfee', '#fbf0d8', '#fff4e0', '#fffaf0', '#fff4dc', '#fdf6e4', '#fbe6c0', '#fbeed4', '#f3dcc0', '#e0cfc8', '#e6e2ee'];
 export function house(m, w, d, h, roof, wall, lit, tall = 1) {
-  m.paint('#a89c94', STONE).box(w + 0.5, 1.2, d + 0.5, { y: -0.6 }); m.paint(wall, PLAIN).box(w, h, d, { y: 0.5 });
+  m.paint('#a89c94', STONE).box(w + 0.5, 4.2, d + 0.5, { y: -3.6 }); m.paint(wall, PLAIN).box(w, h, d, { y: 0.5 });
   m.paint('#6b452a', PLANK); for (const x of [-w / 2, -w / 6, w / 6, w / 2]) for (const s of [-1, 1]) m.at(x, 0.5, (s * d) / 2, () => m.box(0.26, h, 0.22)); for (const s of [-1, 1]) for (const y of [0.5, h * 0.52, h + 0.3]) m.at(0, y, (s * d) / 2, () => m.box(w + 0.3, 0.24, 0.24));
   m.pole([-w / 2, 0.6, d / 2 + 0.02], [-w / 6, h * 0.55, d / 2 + 0.02], 0.13); m.pole([w / 2, 0.6, d / 2 + 0.02], [w / 6, h * 0.55, d / 2 + 0.02], 0.13);
   m.paint(roof, TILE).roof(w + 0.4, d + 0.6, d * 0.62 * tall, h + 0.5, { eaves: 0.10 });

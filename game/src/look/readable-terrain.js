@@ -13,6 +13,13 @@ const FRAGMENT = /* glsl */`
 ${PAINT_BOX}${LIGHT_BOX}${TWO_PICTURES}
 in vec3 vWorld, vN; uniform sampler2D uGround, uChalk; uniform float uChalkWhite;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
+// Rock stands in courses, as the painters of old books drew it: ledge over ledge, and each ledge split into blocks.
+vec2 courses(float along, float y, float size, float dist) { // tone, and how much of a ledge there is for snow to lie on
+  float v = y / (4.6 * size), row = floor(v), f = v - row, u = along / (10.0 * size) + hash(vec2(row, 3.0)) * 7.0 + f * (hash(vec2(row, 9.0)) - 0.5) * 0.7, block = floor(u), g = u - block;
+  float h = hash(vec2(row, block)), joint = min(min(f, 1.0 - f) * 4.6, min(g, 1.0 - g) * 10.0) * size, wide = 0.13 + dist * 0.0011;
+  float tone = 0.30 + 0.24 * step(0.34, h) + 0.22 * step(0.70, h) + 0.24 * smoothstep(0.74, 0.80, f);
+  return vec2(mix(tone, -0.12, smoothstep(wide * 1.5, wide * 0.7, joint) * smoothstep(520.0, 160.0, dist)), smoothstep(0.50, 0.56, f + (h - 0.5) * 0.44));
+}
 vec3 fieldPaint(float crop, vec2 at, float dist, vec3 grass, vec3 dark) {
   vec2 cell = floor(at / vec2(46.0, 30.0)); float h = hash(cell + crop); vec2 dir = h > 0.5 ? vec2(1.0, 0.18) : vec2(-0.22, 1.0);
   float run = dot(at, normalize(dir)), wide = crop > 3.5 && crop < 4.5 ? 5.0 : crop < 1.5 ? 2.0 : 3.2;
@@ -50,19 +57,19 @@ void main() {
     col = mix(col, petal, on * smoothstep(0.17, 0.13, d) * (1.0 - winter));
   }
   // bare rock on steep ground, banded where the mesas are
-  float steep = smoothstep(0.83, 0.73, N.y + (fine - 0.5) * 0.14);
+  float slope = N.y + (broad - 0.5) * 0.26 + (fine - 0.5) * 0.03, sa = max(0.004, fwidth(slope)), steep = smoothstep(0.765 + sa, 0.765 - sa, slope);
   float mesa = smoothstep(0.49, 0.56, turn) * smoothstep(0.78, 0.70, turn);
   float band = smoothstep(0.42, 0.58, fract(vWorld.y * 0.085 + broad * 0.7)), thin = smoothstep(0.80, 0.86, fract(vWorld.y * 0.29 + broad * 1.6));
-  // strokes run down the rock, whichever way it faces
-  float facing = abs(dot(normalize(N.xz + 1e-4), vWorld.xz / r)), wander = broad * 9.0;
-  float down = mix(texture(uGrain, vec2((r + wander) * 0.030, vWorld.y * 0.0085)).g, texture(uGrain, vec2((turn * 2640.0 + wander) * 0.030, vWorld.y * 0.0085)).g, smoothstep(0.55, 0.85, facing));
-  vec3 rock = mix(paint(turn, P_ROCKDARK), paint(turn, P_ROCK), mix(0.42 + 0.58 * smoothstep(0.44, 0.52, down * 0.72 + broad * 0.28), 0.35 + 0.65 * band - 0.35 * thin, mesa));
+  // the courses run level, whichever way the rock faces
+  float facing = abs(dot(normalize(N.xz + 1e-4), vWorld.xz / r)), wander = broad * 14.0 + fine * 3.0, size = 1.0 + 1.6 * smoothstep(440.0, 560.0, r), high = vWorld.y + broad * 8.0 + fine * 1.4;
+  vec2 cut = steep > 0.0 && mesa < 1.0 ? mix(courses(r + wander, high, size, dist), courses(turn * 2640.0 + wander, high, size, dist), step(0.7, facing)) : vec2(0.5, 0.0);
+  vec3 rock = mix(paint(turn, P_ROCKDARK), paint(turn, P_ROCK), mix(cut.x, 0.35 + 0.65 * band - 0.35 * thin, mesa));
   col = mix(col, rock, steep);
   // the chalk hare
   vec2 cu = vec2((turn - ${(CHALK.day / DAYS_ROUND).toFixed(6)}) * 6.2831853 * ${((CHALK.from + CHALK.to) / 2).toFixed(1)} / ${(CHALK.wide * 2).toFixed(1)} + 0.5, (r - ${CHALK.from.toFixed(1)}) / ${(CHALK.to - CHALK.from).toFixed(1)});
   if (cu.x > 0.0 && cu.x < 1.0 && cu.y > 0.0 && cu.y < 1.0) {
     float hare = textureLod(uChalk, cu, 0.0).r; col = mix(col, light * 0.98, steep * 0.7);
-    float cut = smoothstep(0.44, 0.52, hare); col = mix(col, mix(dark, vec3(1.0, 0.99, 0.95), uChalkWhite), cut * mix(0.45, 1.0, uChalkWhite) * step(tiny * 0.8, uChalkWhite + 0.25));
+    float turf = smoothstep(0.44, 0.52, hare); col = mix(col, mix(dark, vec3(1.0, 0.99, 0.95), uChalkWhite), turf * mix(0.45, 1.0, uChalkWhite) * step(tiny * 0.8, uChalkWhite + 0.25));
   }
   // sand and wet edges
   float low = smoothstep(1.7, 1.0, vWorld.y + (fine - 0.5) * 0.8) * step(r, 380.0);
@@ -76,7 +83,7 @@ void main() {
   col = mix(col, trod * 0.97, green * 0.62 * (1.0 - steep));
   col = mix(col, dark * 0.80, kerb * 0.7); 
   // snow lies over all of it, and is trodden blue on the road
-  float lie = smoothstep(0.55, 0.68, N.y + (fine - 0.5) * 0.22) * winter;
+  float lie = max(smoothstep(0.71 - sa, 0.71 + sa, slope), cut.y * steep * smoothstep(0.30, 0.42, N.y)) * winter;
   vec3 snow = mix(vec3(0.90, 0.95, 1.0), vec3(1.0, 1.0, 1.0), smoothstep(0.46, 0.54, broad + (fine - 0.5) * 0.4));
   col = mix(col, snow, lie * (vWorld.y > 0.25 ? 1.0 : 0.0));
   col = mix(col, mix(trod, vec3(0.70, 0.77, 0.93), winter), on);

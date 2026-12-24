@@ -25,7 +25,7 @@ void main() {
   if (crop > 1.5 && crop < 3.5) { tall = 1.9 + 0.4 * fract(spot.z * 5.0); a = vec3(0.86, 0.58, 0.18); tip = vec3(1.0, 0.86, 0.38); if (crop < 2.5) { a = vec3(0.55, 0.70, 0.28); tip = vec3(0.86, 0.90, 0.44); } }
   else if (crop > 0.5) grow *= 0.0;
   vec3 up = vec3(heightAt(p - vec2(1.0, 0.0)) - heightAt(p + vec2(1.0, 0.0)), 2.0, heightAt(p - vec2(0.0, 1.0)) - heightAt(p + vec2(0.0, 1.0))); up = normalize(up); grow *= smoothstep(0.72, 0.82, up.y);
-  tall *= mix(1.0, 0.62, winter); tip = mix(tip, vec3(1.0), winter * 0.9); a = mix(a, vec3(0.62, 0.66, 0.78), winter * 0.7);
+  grow *= step(winter * 0.86, fract(spot.z * 11.0)); tall *= mix(1.0, 0.72, winter); tip = mix(tip, vec3(1.0), winter * 0.9); a = mix(a, vec3(0.62, 0.66, 0.78), winter * 0.7);
   float turn = spot.z * 6.2832; vec3 v = position; v.xz = mat2(cos(turn), -sin(turn), sin(turn), cos(turn)) * v.xz; v *= vec3(1.0, tall, 1.0) * grow;
   float gust = sin(uTime * 1.7 + p.x * 0.22 + p.y * 0.17) * 0.5 + 0.5; v.xz += (vec2(0.20, 0.14) * gust + 0.05 * sin(uTime * 4.1 + spot.z * 40.0)) * position.y * position.y * grow * uWind * tall;
   vec2 away = p - uMe.xz; float near = length(away); v.xz += normalize(away + 1e-3) * smoothstep(1.5, 0.2, near) * position.y * 0.7; v.y *= mix(0.45, 1.0, smoothstep(0.2, 1.5, near));

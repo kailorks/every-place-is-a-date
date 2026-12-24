@@ -1,0 +1,84 @@
+# Twelvemonth
+
+[![make.fun: best-open-world-game-20261224-0000](https://make.fun/badge/best-open-world-game-20261224-0000.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000)
+[![rank](https://make.fun/badge/best-open-world-game-20261224-0000/kailorks/every-place-is-a-date/rank.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000/leaderboard)
+[![reward](https://make.fun/badge/best-open-world-game-20261224-0000/kailorks/every-place-is-a-date/reward.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000)
+
+**Walk round the lake and a year goes by. Walk back and it is last year.**
+
+An open world laid round a lake, exactly one year long. January is at the top, June is across the water, and every place in between is a date. Go once round clockwise and it is next year everywhere. Turn back and it is last year. Everything you carry, plant or meet has the age that date and year give it, and so do you.
+
+You are Tib, born on St Tib's Eve. In Year I you are eight. In Year XII you are nineteen, unless you walk back.
+
+![Year X, 6 October. The May Bride wants a gosling and yours is a fat goose, 99 days too old. Three ways to her, in three different states](screenshots/1-fly-round-the-lake.jpg)
+
+## Play
+
+```sh
+node serve.ts      # then open http://localhost:8365 in desktop Chrome
+```
+
+| Keys | Does |
+| --- | --- |
+| W A S D or arrows, mouse | go, and look |
+| Shift | hurry |
+| Space | leap; on the hare, hold and let go for a great leap; on the dragon, rise |
+| E | take, give, talk, climb on |
+| Q | choose between the three ways round |
+| R | follow another wish |
+| 1 to 6 | on foot, hare, snail, swan, sledge, dragon |
+| V, held | spyglass |
+| X | put a thing down |
+| M | the book: the map with a ring for every year |
+| P, N | pause, sound |
+
+## The one rule, and what comes of it
+
+- **A route is a choice of year.** Any date can be reached three ways: on, back, or straight over the lake. They cost different time and different cold, and they land you in different years with different things in your hands. The card on the right prices all three.
+- **What you carry ages as you walk.** An egg is a gosling after 34 days, a fat goose after 122, an old gander after two years and a grey quill after seven. The May Bride wants the gosling. The Lord's Bailiff wants the goose. Fourteen kinds of thing have a life like this.
+- **The far shore is half a year away.** Stand in September and look over the water at March. What you see there is this year's March, so the horizon is a calendar and every landmark on it tells you the year.
+- **Winter grows.** It is three months long in Year I and gets sixteen days longer every year. Each of the twelve Labours of the Months holds it back again from the year you did it. Cross the last New Year and you see how it came out: there are four endings.
+- **Deeds stay done in later years.** Plant the King Oak in Year I and it is a sapling in Year III and a king in Year XII. Walk back and it is an acorn. Take ice to the windmill before Year VI or it burns.
+
+## What is in it
+
+- One seamless land, 1.8 km across, with a road of 2.1 km round it, a towpath, 19 lanes, two rivers, a gorge, an April flood, a November fen and a lake that freezes from the winter side.
+- 14 landmarks that can be seen from the opposite shore, most on a hill of their own, and changing with the years: a candle that burns down, a maypole wound once a year, a ring of giants that loses a stone, an egg that hatches in Year VII.
+- 12 villages, 36 people who each want one thing at one age, 52 sights to notice through the spyglass, 144 pages of the book to fill.
+- 6 ways to go, each best somewhere: the March Hare on dry land, the April Snail up any cliff, the July Swan over open water, the January Sledge on snow and ice, and St George's Dragon from Year IX, if you kept its egg warm.
+- A band that plays the month you are in.
+- The journey is kept in the browser and carries on where you left it.
+
+## How it is made
+
+Plain ES modules, no build step, no network. three.js draws; everything else is written here. There are no pictures, models or recordings in the game: people and mounts are modelled in code as clay and skinned with a net, buildings are laid by a small mason, and the paint, the ink line, the sky and the music are worked out as you go.
+
+| Folder | Its one job |
+| --- | --- |
+| `date` | where a date is, what year it is, how old you are |
+| `ripen` | what a carried thing is on any date |
+| `route` | three ways to any date, and what each costs and gives |
+| `winter` | when winter comes and what holds it back |
+| `wishes` | the 12 Labours, the 24 small wishes, and how one is answered |
+| `land` | heights, road, rivers, villages, where you can stand |
+| `landmarks` | the 14 landmarks and what each is in each year |
+| `rides`, `people` | who carries you, who you meet |
+| `feel` | movement, camera, hands |
+| `notice`, `map` | sights on the far shore, the dial and the book of rings |
+| `look`, `sound`, `screens` | paint and ink, music, the page over the picture |
+
+## Checks
+
+```sh
+node proof/every-wish-can-be-answered.mjs       # plays the rules alone: all 36 wishes can be met
+node proof/ride-each-way-and-time-it.mjs        # rides the real land: every way arrives, near the time on its card
+node tools/give-everyone-what-they-asked-for.mjs    # the real game and the real E key, all 36 people, then the ending
+node tools/follow-the-arrows-with-real-keys.mjs 75 sep   # follows the gold arrows with real keys only
+node tools/photograph-the-game.mjs out/a.jpg cover  # the pictures in screenshots/
+```
+
+The last three drive Chrome; set `CHROME` if it is not in the usual place.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE). three.js is MIT; Grenze Gotisch and Alegreya Sans are under the SIL Open Font License. Their licences are beside them in `game/vendor`.

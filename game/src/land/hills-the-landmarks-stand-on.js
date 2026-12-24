@@ -8,18 +8,18 @@ const HILLS = [
   [1, 'Jan', 315, 14, 64, 31], [22, 'Jul', 356, 11, 50, 45.6], [17, 'Aug', 356, 11, 50, 45.6],
 ].map(([d, m, r, top, foot, height]) => ({ day: dayNamed(d, m), r, top, foot, height }));
 
-// [date, month, metres out, how wide]
+// [date, month, metres out, how wide, how gently the land comes down to it]
 export const GREENS = [
-  [12, 'Jan', 330, 24], [20, 'Feb', 312, 24], [11, 'Mar', 322, 26], [12, 'Apr', 312, 25], [12, 'May', 322, 26], [9, 'Jun', 324, 26],
-  [20, 'Jul', 262, 22], [24, 'Aug', 320, 28], [13, 'Sep', 336, 25], [10, 'Oct', 322, 25], [30, 'Nov', 320, 24], [8, 'Dec', 326, 24],
-].map(([d, m, r, wide]) => ({ day: dayNamed(d, m), r, wide }));
+  [12, 'Jan', 330, 24, 34], [20, 'Feb', 312, 24, 40], [11, 'Mar', 322, 26, 30], [8, 'Apr', 314, 25, 40], [12, 'May', 322, 26, 40], [9, 'Jun', 324, 26, 40],
+  [20, 'Jul', 262, 22, 20], [24, 'Aug', 320, 28, 16], [13, 'Sep', 336, 25, 36], [10, 'Oct', 322, 25, 40], [30, 'Nov', 320, 24, 36], [8, 'Dec', 326, 24, 36],
+].map(([d, m, r, wide, gently]) => ({ day: dayNamed(d, m), r, wide, foot: wide + gently }));
 
 const ease = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 /** The few of `all` that a whole strip of land on this date could touch. Land is laid out date by date, so the last answer is kept. */
 const nearDate = (all, reach) => { let on = NaN, near = []; return (day) => { if (day !== on) { on = day; near = all.filter((p) => Math.abs(daysBetween(p.day, day)) * angleOfDay(1) * p.r * 0.5 < reach(p)); } return near; }; };
 const apart = (p, day, r) => Math.hypot(daysBetween(p.day, day) * angleOfDay(1) * (p.r + r) * 0.5, r - p.r);
 
-const hillsNear = nearDate(HILLS, (p) => p.foot), greensNear = nearDate(GREENS, (p) => p.wide + 16);
+const hillsNear = nearDate(HILLS, (p) => p.foot), greensNear = nearDate(GREENS, (p) => p.foot);
 export function raisedForLandmarks(height, day, r) {
   let h = height;
   for (const k of hillsNear(day)) {
@@ -36,6 +36,6 @@ export function chalkFace(height, day, r) {
 }
 export function levelledForVillages(height, roadHeight, day, r) {
   let h = height;
-  for (const g of greensNear(day)) { const d = apart(g, day, r); if (d < g.wide + 16) h += (roadHeight - h) * ease(g.wide + 16, g.wide, d); }
+  for (const g of greensNear(day)) { const d = apart(g, day, r); if (d < g.foot) h += (roadHeight - h) * ease(g.foot, g.wide, d); }
   return h;
 }

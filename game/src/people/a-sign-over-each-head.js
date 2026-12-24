@@ -9,7 +9,7 @@ in vec4 where; out vec2 vUv; out vec2 vPic; uniform float uTall;
 void main() {
   vUv = uv; vPic = where.xy + where.zw * uv;
   vec4 at = modelMatrix * vec4(0.0, 0.0, 0.0, 1.0); at.y += sin(uTime * 1.7 + at.x) * 0.07;
-  vec4 p = viewMatrix * at; float far = clamp(-p.z / 26.0, 1.0, 2.3); p.xy += position.xy * uTall * far + vec2(0.0, (far - 1.0) * 0.8); gl_Position = projectionMatrix * p;
+  vec4 p = viewMatrix * at; float far = clamp(-p.z / 26.0, 1.0, 2.3); p.xy += position.xy * uTall * far * smoothstep(7.0, 12.0, -p.z) + vec2(0.0, (far - 1.0) * 0.8); gl_Position = projectionMatrix * p;
 }`;
 const FRAGMENT = /* glsl */`
 ${PAINT_BOX}${TWO_PICTURES}
