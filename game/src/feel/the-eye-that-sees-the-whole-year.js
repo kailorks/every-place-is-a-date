@@ -3,7 +3,7 @@ import { shared } from '../look/a-style-that-holds-at-distance.js';
 
 const TURN = Math.PI * 2;
 let angle = 0, risen = 0;
-function put(camera, at, to, fov) { shared.uEye.value.w = 0; camera.position.set(...at); camera.lookAt(...to); if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = fov; camera.updateProjectionMatrix(); } }
+function put(camera, at, to, fov) { if (camera.view?.enabled) camera.clearViewOffset(); shared.uEye.value.w = 0; camera.position.set(...at); camera.lookAt(...to); if (Math.abs(camera.fov - fov) > 0.05) { camera.fov = fov; camera.updateProjectionMatrix(); } }
 /** Round the shore, looking over the water at the other half of the year. */
 export function roundTheShore(play, dt) {
   angle += dt * 0.035; const a = (play.journey.day / 365) * TURN + 0.25 + angle, r = 268, x = Math.sin(a) * r, z = -Math.cos(a) * r, y = Math.max(16, play.land.ground.heightAt(x, z) + 9), b = a + Math.PI * 0.86;

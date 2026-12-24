@@ -3,14 +3,17 @@ import * as THREE from '../../vendor/three.module.min.js';
 import { RIDES } from '../rides/six-ways-to-go.js';
 
 const near = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a)), ease = (rate, dt) => 1 - Math.exp(-rate * dt);
+const ASIDE = [0.105, 0.05];
 export const TOWARDS_LAKE = 0.30, LOWEST = -0.95, HIGHEST = 0.62;
 export class Eye {
-  constructor(shape = 1.6) { this.camera = new THREE.PerspectiveCamera(56, shape, 0.3, 3200); this.yaw = 0; this.pitch = -0.12; this.back = 8; this.high = 3; this.still = 9; this.zoom = 1; this.shake = 0; this.spy = 0; this.at = new THREE.Vector3(); this.spot = new THREE.Vector3(); }
+  constructor(shape = 1.6) { this.camera = new THREE.PerspectiveCamera(56, shape, 0.3, 3200); this.yaw = 0; this.pitch = -0.12; this.back = 8; this.high = 3; this.still = 9; this.zoom = 1; this.shake = 0; this.spy = 0; this.room = this.aside = 0; this.at = new THREE.Vector3(); this.spot = new THREE.Vector3(); }
   /** The hand on the mouse has the last word; let go and the eye drifts back behind you. */
   look(dx, dy) { if (!dx && !dy) return; const fine = this.spy > 0.5 ? 0.3 : 1; this.yaw += dx * 0.0026 * fine; this.pitch = Math.max(LOWEST, Math.min(HIGHEST, this.pitch - dy * 0.0022 * fine)); this.still = 0; }
   /** Where a place in the world falls in the picture, across and down from 0 to 1; nothing if it is behind you. */
   sees({ x, y, z }) { const v = this.spot.set(x, y, z).applyMatrix4(this.camera.matrixWorldInverse); if (v.z > -0.5) return null; v.applyMatrix4(this.camera.projectionMatrix); return [v.x * 0.5 + 0.5, 0.5 - v.y * 0.5]; }
   snap(walker) { this.yaw = walker.heading; this.still = 9; this.follow(walker, 10, 0); }
+  /** Wings are too wide to fit between the cards, so while the three ways are laid out the picture slides over. */
+  stepAside(dt) { const c = this.camera, was = this.aside; this.aside += (this.room * (1 - this.spy) - this.aside) * ease(2.6, dt); if (Math.abs(this.aside - was) < 1e-5 && c.view?.enabled) return; const a = this.aside; c.setViewOffset(c.aspect, 1, c.aspect * ASIDE[0] * a, ASIDE[1] * a, c.aspect, 1); }
   /** How far back the eye can stand before a house or a tower is in the way. */
   clear(walls, w, want) {
     for (let s = 1.5; s < want + 0.8; s += 0.7) { const x = w.x - Math.sin(this.yaw) * s, z = w.z + Math.cos(this.yaw) * s, y = w.y + 1 + (this.high * s) / want; for (const [cx, cz, r, top] of walls.near(x, z)) if (r > (s < 3.2 ? 2 : 1.6) && y < (top ?? 1e9) && Math.hypot(x - cx, z - cz) < (top ? r : r * 1.28) + 0.3) return Math.max(2.2, s - 1.0); }
@@ -25,5 +28,6 @@ export class Eye {
     const cam = this.camera, x = this.at.x - Math.sin(this.yaw) * back * c, z = this.at.z + Math.cos(this.yaw) * back * c; let y = this.at.y + rise + sway; if (ground) y = Math.max(y, ground.heightAt(x, z) + 1.1, 0.9);
     cam.position.set(x, y, z); const reach = 40; cam.lookAt(x + Math.sin(this.yaw) * reach, y + Math.sin(this.pitch) * reach + this.spy * 1.2, z - Math.cos(this.yaw) * reach);
     const fov = 55 + Math.min(13, Math.max(0, walker.speed - 9) * 0.65) - this.spy * 37; if (Math.abs(cam.fov - fov) > 0.05) { cam.fov += (fov - cam.fov) * ease(4, dt); cam.updateProjectionMatrix(); }
+    this.stepAside(dt);
   }
 }

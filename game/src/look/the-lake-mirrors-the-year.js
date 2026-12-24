@@ -13,7 +13,8 @@ vec3 lake(vec3 P, vec3 ray, float deepness, float far) {
   float turn = turnOf(P.xz), r = length(P.xz), winter = winterAt(turn, P.xz);
   vec3 lit = paint(turn, P_LIT), shallow = paint(turn, P_SHALLOW), deep = paint(turn, P_DEEP), D = normalize(ray);
   float middle = smoothstep(120.0, 24.0, r); deep = mix(deep, vec3(0.12, 0.36, 0.66), middle);
-  vec4 n1 = textureLod(uGrain, P.xz * 0.017 + uTime * vec2(0.0035, 0.002), 0.0), n2 = textureLod(uGrain, P.xz * vec2(0.055, 0.043) - uTime * vec2(0.004, 0.006), 0.0);
+  float calm = clamp(log2(far / 26.0), 0.0, 5.0); // ripples too small to see from here are smoothed away, not left to sparkle
+  vec4 n1 = textureLod(uGrain, P.xz * 0.017 + uTime * vec2(0.0035, 0.002), max(0.0, calm - 1.0)), n2 = textureLod(uGrain, P.xz * vec2(0.055, 0.043) - uTime * vec2(0.004, 0.006), calm);
   vec2 slope = (n1.rg + n2.gr - 1.0) * mix(0.16, 0.05, smoothstep(40.0, 300.0, far));
   vec3 N = normalize(vec3(slope.x, 1.0, slope.y)), R = reflect(D, N); R.y = abs(R.y) + 0.004;
   float graze = pow(1.0 - max(0.0, dot(-D, vec3(0.0, 1.0, 0.0))), 2.6);
@@ -22,7 +23,7 @@ vec3 lake(vec3 P, vec3 ray, float deepness, float far) {
   col = mix(col, mirror * vec3(0.93, 0.97, 1.0), clamp(0.10 + graze * 0.82, 0.0, 0.86));
   // long quiet strokes of light, as a brush would lay them
   float stroke = textureLod(uGrain, vec2(P.x * 0.011 + P.z * 0.004, P.z * 0.05 - P.x * 0.012) + uTime * 0.0022, 0.0).r;
-  col += (0.07 + 0.10 * paint(turn, P_HORIZON)) * smoothstep(0.655, 0.67, stroke) * smoothstep(8.0, 60.0, far);
+  col = mix(col, col * 1.10 + vec3(0.030, 0.045, 0.060), smoothstep(0.640, 0.665, stroke) * smoothstep(8.0, 60.0, far) * 0.8);
   float lap = 0.16 + 0.10 * sin(uTime * 0.9 + n1.r * 16.0);
   col = mix(col, vec3(1.0, 0.99, 0.95) * mix(vec3(1.0), lit, 0.7), smoothstep(lap + 0.05, lap, deepness) * 0.85);
   col = mix(col, vec3(1.0) * lit, smoothstep(0.025, 0.0, abs(deepness - lap * 2.6 - 0.06)) * 0.45);

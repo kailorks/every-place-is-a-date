@@ -13,7 +13,7 @@ export class Reach {
   /** What stands nearest, if anything is near enough, and the place its label hangs over. */
   look() {
     const { journey: j, walker: w, folk, saddle } = this.play, wide = w.ride === 'foot' ? 0 : 1.6; if (w.air > 1.2 && w.ride !== 'dragon') return null; let best = null, least = 1e9;
-    const offer = (at, limit, tall, make) => { const d = far(at, w); if (d < limit + wide && d < least) { least = d; best = () => ({ ...make(), over: { x: at.x, y: this.play.land.ground.heightAt(at.x, at.z) + tall, z: at.z } }); } };
+    const offer = (at, limit, tall, make) => { const d = far(at, w); if (d < limit + wide && d < least) { least = d; best = () => ({ ...make(), over: { x: at.x, y: Math.max(0, this.play.land.ground.heightAt(at.x, at.z)) + tall, z: at.z } }); } };
     for (const f of folk) offer(f, 4.2, 2.35, () => this.person(f)); for (const s of SOURCES) offer(s, 4.6, 2.2, () => this.source(s));
     for (const s of STABLES) if (!j.rides.has(s.id)) offer(s, 7.5, 3.1, () => this.stable(s)); return best?.(saddle) ?? null;
   }
@@ -29,7 +29,7 @@ export class Reach {
     const again = j.pack.some((t) => t.kind === s.kind); return { html: again ? `${key('E')} ${s.verb.replace(/\b(a|an)\b/, 'another')}` : `${key('E')} ${s.verb}`, bright: !again, act: () => { const t = j.take(s.kind); if (t) this.play.tookUp(t, j.stage(t)); } };
   }
   stable(s) {
-    const { journey: j } = this.play; if (s.id === 'dragon') { if (j.year < 7) return { html: 'It is still an egg. Something moves inside.', act: () => {} }; if (j.done.apr === undefined) return { html: 'The dragon does not know you. A warm egg might have.', act: () => {} }; if (j.year < DRAGON_CARRIES_FROM) return { html: `Too small to carry you before Year IX`, act: () => {} }; }
+    const { journey: j } = this.play; if (s.id === 'dragon') { if (j.year < 7) return { html: 'It is still an egg. Something moves inside.', act: () => {} }; if (j.done.apr === undefined) return { html: 'The dragon does not know you. A warm egg might have.', act: () => {} }; if (j.year < DRAGON_CARRIES_FROM) return { html: 'Too small to carry you before Year IX', act: () => {} }; }
     return { html: `${key('E')} Climb on ${/^St /.test(s.ride.name) ? '' : 'the '}${s.ride.name}`, bright: true, act: () => this.play.newMount(s.id) };
   }
 }

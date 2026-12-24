@@ -4,12 +4,13 @@ import { painted, PAINT_BOX, LIGHT_BOX, TWO_PICTURES } from './a-style-that-hold
 
 const VERTEX = /* glsl */`
 ${PAINT_BOX}
-in vec3 tint; in float kind; in float luck; uniform vec3 uNear; uniform float uClose; out vec3 vWorld, vN, vTint, vMine, vCrown; out float vInk, vTurn, vWinter; out float vKind, vLuck; uniform float uEvergreen; uniform vec4 uEye; uniform vec3 uHero;
-/** How much a tree stands between the eye and Tib: its crown is tucked away by that much. Its shadow stays as it was. */
+in vec3 tint; in float kind; in float luck; uniform vec3 uNear; uniform float uClose; out vec3 vWorld, vN, vTint, vMine, vCrown; out float vInk, vTurn, vWinter; out float vKind, vLuck; uniform float uEvergreen; uniform vec4 uEye; uniform vec3 uHero, uForm;
+/** How much a tree stands between the eye and Tib, or right over the eye: its crown is tucked away by that much. Its shadow stays as it was. */
 float inTheWay(vec3 root, float size) {
   if (uEye.w < 0.5 || projectionMatrix[3][3] > 0.5) return 0.0;
-  vec2 a = uEye.xz, ab = uHero.xz - a; float t = clamp(dot(root.xz - a, ab) / max(1.0, dot(ab, ab)), -0.25, 0.92), line = mix(uEye.y, uHero.y, max(0.0, t)), low = uEvergreen > 0.5 ? 0.2 : 2.2;
-  return smoothstep(5.4, 3.7, distance(root.xz, a + ab * t) / size) * smoothstep(root.y + low * size, root.y + (low + 1.6) * size, line);
+  vec2 a = uEye.xz, ab = uHero.xz - a; float t = clamp(dot(root.xz - a, ab) / max(1.0, dot(ab, ab)), -0.25, 0.92), line = mix(uEye.y, uHero.y, max(0.0, t)), wide = uForm.z;
+  float between = smoothstep(wide + 0.9, wide - 0.7, distance(root.xz, a + ab * t) / size) * smoothstep(root.y + uForm.x * size, root.y + (uForm.x + 1.2) * size, line) * step(line, root.y + (uForm.y + 0.6) * size);
+  return max(between, smoothstep(wide + 3.6, wide + 1.8, distance(root.xz, a) / size) * step(uEye.y, root.y + (uForm.y + 1.5) * size));
 }
 void main() {
   mat4 stand = modelMatrix * instanceMatrix; vec3 root = stand[3].xyz, p = position; vTurn = turnOf(root.xz); vWinter = winterAt(vTurn, root.xz); vKind = kind; vTint = tint; vMine = position + luck * 40.0; vCrown = mat3(stand) * (position - vec3(0.0, uEvergreen > 0.5 ? 0.6 : 6.0, 0.0)); vLuck = luck;
@@ -19,7 +20,7 @@ void main() {
     p.xz *= full; p.y = mix(3.2, p.y, max(0.0, full)); if (full < 0.03) p = vec3(0.0, 2.0, 0.0);
   }
   if (uClose < 0.5 && distance(root.xz, uNear.xz) < uNear.y) p = vec3(0.0, -60.0, 0.0);
-  if (uClose > 0.5) { float tuck = inTheWay(root, length(stand[0].xyz)); p.xz *= 1.0 - tuck * smoothstep(1.4, 2.6, p.y) * 0.96; p.y = mix(p.y, min(p.y, 2.0 + 0.1 * p.y), tuck); }
+  if (uClose > 0.5) { float tuck = inTheWay(root, length(stand[0].xyz)); if (uForm.y < 5.0) p.y *= 1.0 - tuck * 0.92; else { float skirt = uEvergreen > 0.5 ? 0.3 : 1.4; p.xz *= 1.0 - tuck * smoothstep(skirt, skirt + 1.2, p.y) * 0.96; p.y = mix(p.y, min(p.y, 2.0 + 0.1 * p.y), tuck); } }
   vec4 w = stand * vec4(p, 1.0); float sway = max(0.0, p.y - 1.0) * 0.012 * uWind; w.x += sin(uTime * 1.1 + root.x * 0.31 + p.y * 0.2) * sway; w.z += cos(uTime * 0.9 + root.z * 0.27) * sway;
   vWorld = w.xyz; vN = mat3(stand) * normal; vInk = fract(float(gl_InstanceID) * 0.371 + 0.21) * 0.75 + 0.2; gl_Position = projectionMatrix * viewMatrix * w;
 }`;
@@ -35,4 +36,6 @@ void main() {
 }`;
 /** Where the finely drawn trees stand: x, how far out, z. */
 export const nearTrees = { value: new THREE.Vector3(0, 0, 0) };
-export const growingPaint = (evergreen, close) => painted({ uniforms: { uEvergreen: { value: evergreen ? 1 : 0 }, uNear: nearTrees, uClose: { value: close ? 1 : 0 } }, vertexShader: VERTEX, fragmentShader: FRAGMENT, side: 2 });
+/** For each kind, where its crown starts, how tall it is, and how far it spreads, in metres at its usual size. */
+const FORM = { round: [2.2, 10.6, 4.5], fir: [0.0, 11.4, 3.6], poplar: [1.6, 16.0, 2.2], thorn: [0, 2.6, 2.1], stone: [0, 1.7, 2.0], vine: [0, 2.2, 1.8], stook: [0, 2.2, 1.1] };
+export const growingPaint = (evergreen, kind = null) => painted({ uniforms: { uEvergreen: { value: evergreen ? 1 : 0 }, uNear: nearTrees, uClose: { value: kind ? 1 : 0 }, uForm: { value: new THREE.Vector3(...(FORM[kind] ?? FORM.round)) } }, vertexShader: VERTEX, fragmentShader: FRAGMENT, side: 2 });

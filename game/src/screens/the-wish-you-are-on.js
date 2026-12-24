@@ -9,7 +9,7 @@ import { dateInWords } from '../date/every-place-is-a-date.js';
 export class WishCard {
   constructor() { this.box = put('wish-card'); }
   tell(j, wish, goal, there = false) {
-    if (!wish) { write(this.box, '<h3>Every wish answered</h3><p class="step">Walk on to the thirteenth New Year.</p>'); return; }
+    if (!wish || wish.last) { write(this.box, `<h3>Every wish answered</h3><p class="step right">${j.year < 12 ? 'Go on to the end of Year XII' : 'Go out by the gate. The tale ends there'}</p>`); return; }
     const [kind, stage] = wish.want ?? [], held = kind && j.pack.find((t) => t.kind === kind), now = held && j.stage(held), line = kind && LIFELINES[kind];
     const life = line && !line.season ? `<ol class="life">${line.stages.map((s) => `<li class="${s.id === stage ? 'wanted' : ''} ${now?.id === s.id ? 'now' : ''}">${pic(`${kind}.${s.id}`, s.title)}</li>`).join('')}</ol>` : line ? `<ol class="life"><li class="wanted ${held ? 'now' : ''}">${pic(`${kind}.${stage}`)}</li></ol>` : '';
     const limit = wish.years ? `, by Year ${ROMAN[wish.years[1]]}` : '', count = wish.times ? ` (${countOf(j, wish)} of ${wish.times})` : '', days = held && daysToStage(kind, held.born, j.moment, stage);

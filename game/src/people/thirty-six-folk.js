@@ -53,5 +53,5 @@ export function minglefolk(folk, me, t, journey) {
   }
 }
 /** Two people want a deed, not a thing; their sign shows what the deed is done to. */
-const DEEDS = { mar: ['lamb', 'lamb'], may: ['apple', 'blossom'] };
+export const DEEDS = { mar: ['lamb', 'lamb'], may: ['apple', 'blossom'] };
 function signFor(f, person) { const s = makeSign(...(f.wish.want ?? DEEDS[f.wish.id]), f.wish.small ? 1.15 : 1.5); s.position.set(f.x, f.y + 1.95 * person.size, f.z); person.root.parent.add(s); return s; }

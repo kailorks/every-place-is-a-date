@@ -1,6 +1,8 @@
 // The question the whole game asks. Three times a second it works out what each way round would cost and what you would arrive with.
 import { DAYS_ROUND, dayAt } from '../date/every-place-is-a-date.js';
 import { ageIn } from '../date/how-old-you-are-this-year.js';
+import { LAST_YEAR } from '../date/walk-round-and-a-year-goes-by.js';
+import { roadPlace } from '../land/where-the-road-runs.js';
 import { threeWays } from '../route/three-ways-to-any-date.js';
 import { priceOf, COLD_A_SECOND } from '../route/what-each-way-costs.js';
 import { handsOnArrival, answers } from '../route/what-will-be-in-your-hands-on-arrival.js';
@@ -9,13 +11,16 @@ import { SOURCES } from '../wishes/where-things-are-found.js';
 import { STABLES } from '../rides/where-each-mount-waits.js';
 import { shapeInYear } from '../landmarks/what-your-deeds-changed.js';
 
+/** When every wish is answered there is one thing left to do. */
+const LAST = { id: 'gate', last: true, who: 'The New Year Gate', title: 'Out of Year XII' }, EVE = 364.6;
 const LAPS = ['', ', once round', ', twice round', ', three times round', ', four times round', ', five times round', ', six times round', ', seven times round', ', eight times round'];
 export class Choosing {
   constructor(journey, folk) { this.journey = journey; this.folk = folk; this.picked = null; this.ways = null; this.chosen = 0; }
-  get wish() { return ALL_WISHES.find((w) => w.id === this.journey.following && !this.journey.done[w.id]) ?? null; }
+  get wish() { return ALL_WISHES.find((w) => w.id === this.journey.following && !this.journey.done[w.id]) ?? LAST; }
   holds(wish) { return !wish.want || this.journey.pack.some((t) => t.kind === wish.want[0]); }
   /** The person, or first the place where the thing they want is found. */
   goalOf(wish, me) {
+    if (wish.last) { const p = roadPlace(EVE); return { x: p.x, z: p.z, day: EVE, gate: true }; }
     const stable = wish.mount && this.journey.year === 1 && !this.journey.rides.has(wish.mount) && this.holds(wish) && STABLES.find((s) => s.id === wish.mount); if (stable) return { x: stable.x, z: stable.z, day: stable.day, stable };
     if (this.holds(wish)) { const f = this.folk.find((p) => p.wish === wish); return { x: f.x, z: f.z, day: dayAt(f.x, f.z), person: f }; }
     const near = SOURCES.filter((s) => s.kind === wish.want[0]).sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z))[0]; return { x: near.x, z: near.z, day: near.day, source: near };
@@ -26,7 +31,7 @@ export class Choosing {
   work(me) {
     const wish = this.wish; if (!wish) { this.ways = null; return null; } const j = this.journey, w = this.world(), goal = (this.goal = this.goalOf(wish, me)), here = { x: me.x, z: me.z, day: j.day, year: j.year }, want = wish.want;
     this.ways = threeWays(here, goal).map((way) => {
-      const judge = (v) => { const hands = handsOnArrival(j.pack, v, w), held = want && hands.find((h) => h.kind === want[0]); return { ...v, held, fits: goal.source || goal.stable ? null : v.open && answers(wish, hands, v.year) && this.fresh(wish, v.year) }; };
+      const judge = (v) => { const hands = handsOnArrival(j.pack, v, w), held = want && hands.find((h) => h.kind === want[0]); return { ...v, held, fits: goal.source || goal.stable ? null : goal.gate ? v.year === LAST_YEAR : v.open && answers(wish, hands, v.year) && this.fresh(wish, v.year) }; };
       let first = judge(priceOf(way, w)); if (first.fits || goal.source || goal.stable || way.id === 'lake' && !j.knowsPin) return first;
       const dir = way.id === 'back' ? -1 : way.id === 'on' ? 1 : null; for (let laps = 1; laps <= 8; laps++) for (const s of dir ? [dir] : [1, -1]) { // go round again until it is the right age
         const year = way.year + s * laps; if (year < 1 || year > 12) continue; const round = way.id === 'lake' ? { seconds: j.rides.has('swan') ? 9 : 31, cold: 4 } : this.lapPrice(year, w); const v = judge({ ...first, year, open: true, moment: way.moment + s * laps * DAYS_ROUND, seconds: first.seconds + round.seconds * laps, cold: first.cold + round.cold * laps, laps: s * laps }); if (v.fits) return v; }

@@ -5,6 +5,7 @@ import { ROMAN } from '../date/walk-round-and-a-year-goes-by.js';
 import { roadPlace, roadHeading } from '../land/where-the-road-runs.js';
 import { Walker } from '../feel/movement-that-has-weight.js';
 import { Eye } from '../feel/a-camera-that-frames-the-distance.js';
+import { Tracks } from '../feel/the-tracks-you-leave.js';
 import { Company } from '../rides/who-is-carrying-you.js';
 import { Waiting } from '../rides/where-each-mount-waits.js';
 import { Luggage } from '../rides/what-rides-along-with-you.js';
@@ -26,7 +27,7 @@ export class Play {
   constructor(journey, page, sound, land, shape = 1.6) {
     this.journey = journey; this.page = page; this.words = page.words; this.sound = sound; this.land = land; const scene = this.land.scene, crowd = new THREE.Group(); journey.met ??= new Set();
     this.walker = new Walker(this.land.ground, this.land.forWalking()); this.eye = new Eye(shape); this.company = new Company(); this.folk = gatherFolk(this.land.ground, crowd); this.waiting = new Waiting(this.land.ground, this.company, crowd); this.luggage = new Luggage(this.company); scene.add(this.company.group, crowd);
-    this.saddle = new Saddle(journey, this.walker, this.company); this.reach = new Reach(this); this.cold = new Cold(journey); this.choosing = new Choosing(journey, this.folk); this.noticing = new Noticing(); this.arrows = new GoldArrows((x, z) => this.walker.foot(x, z)); scene.add(this.arrows.mesh);
+    this.saddle = new Saddle(journey, this.walker, this.company); this.reach = new Reach(this); this.cold = new Cold(journey); this.choosing = new Choosing(journey, this.folk); this.noticing = new Noticing(); this.arrows = new GoldArrows((x, z) => this.walker.foot(x, z)); this.tracks = new Tracks(); scene.add(this.arrows.mesh, this.tracks.group);
     this.seconds = 0; this.think = 0; this.tall = journey.age.scale; this.learnt = new Set(); this.before = {}; this.stand();
   }
   /** Puts Tib on the road at the date the calendar says. */
@@ -35,10 +36,10 @@ export class Play {
     const j = this.journey, w = this.walker, eye = this.eye; this.seconds += dt; const input = hands?.read() ?? { pressed: [], freed: new Set(), dx: 0, dy: 0, wheel: 0 }; if (playing) this.keys(input.pressed);
     const spying = playing && !!hands?.is('spy'); if (playing) { eye.look(input.dx, input.dy); if (input.wheel) eye.zoom = Math.max(0.6, Math.min(1.8, eye.zoom + input.wheel * 0.1)); }
     const push = playing && hands ? hands.push(eye.yaw) : { x: 0, z: 0 }; w.world = this.land.forWalking(); w.climbing = hands?.is('leap') ? 26 : 0;
-    const was = { x: w.x, z: w.z }; const gone = w.step(dt, push, !!hands?.is('hurry'), playing && !!hands?.is('leap'), input.freed.has('leap')); j.metres += gone; w.walked = (w.walked ?? 0) + gone; this.sound?.feet(w, gone); if (w.landed) { eye.shake = Math.min(0.35, w.landed * 0.018); this.sound?.land(w.landed); w.landed = 0; } if (w.sprung) { this.sound?.leap(w.ride); w.sprung = false; }
+    const was = { x: w.x, z: w.z }; const gone = w.step(dt, push, !!hands?.is('hurry'), playing && !!hands?.is('leap'), input.freed.has('leap')); j.metres += gone; w.walked = (w.walked ?? 0) + gone; this.sound?.feet(w, gone); if (w.landed) { eye.shake = Math.min(0.35, w.landed * 0.018); this.sound?.land(w.landed); if (w.landed > 5) this.tracks.thump(w, w.landed); w.landed = 0; } if (w.sprung) { this.sound?.leap(w.ride); w.sprung = false; }
     this.saddle.tick(dt, Math.hypot(push.x, push.z)); if (this.saddle.changed) { this.sound?.mount(this.saddle.changed); this.saddle.changed = null; }
     this.turnCalendar(was); if (playing) this.weather(dt);
-    this.tall += (j.age.scale - this.tall) * Math.min(1, dt * 2.5); this.company.pose(w, dt, this.tall); eye.follow(w, dt, this.land.ground, spying, this.land.walls); this.land.tick(dt, this.seconds, w, eye); minglefolk(this.folk, w, this.seconds, j); this.waiting.tick(dt, this.seconds, w, j); this.luggage.tick(dt, j, Math.min(1, w.speed / 17));
+    this.tall += (j.age.scale - this.tall) * Math.min(1, dt * 2.5); this.company.pose(w, dt, this.tall); eye.room = this.page.asking && w.ride === 'dragon' ? 1 : 0; eye.follow(w, dt, this.land.ground, spying, this.land.walls); this.land.tick(dt, this.seconds, w, eye); this.tracks.tick(dt, w); minglefolk(this.folk, w, this.seconds, j); this.waiting.tick(dt, this.seconds, w, j); this.luggage.tick(dt, j, Math.min(1, w.speed / 17));
     if (playing) { const seen = this.noticing.tick(dt, eye, spying, this.land, j); if (seen?.fresh) this.noticed(seen); this.page.spyglass.tell(spying, seen); const here = this.reach.look(); this.within = here; this.words.offer(here ? here.html : '', here && eye.sees(here.over)); }
     if ((this.think -= dt) <= 0) this.ponder(); const way = this.choosing.ways?.[this.choosing.chosen]; this.arrows.lay(playing && way?.seconds > 4 ? way : null, w, this.seconds); this.page.dialNow(this);
   }

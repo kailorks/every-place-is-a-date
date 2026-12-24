@@ -29,7 +29,7 @@ export async function openBrowser({ width = 1280, height = 800, seconds = 100, h
   await Promise.all([ask('Page.enable'), ask('Runtime.enable'), ask('Log.enable')]);
   await ask('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
   const run = async (line) => { const r = await ask('Runtime.evaluate', { expression: line, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text); return r.result.value; };
-  const until = async (line, limit = 60) => { for (const end = Date.now() + limit * 1000; Date.now() < end; await nap(120)) if (await run(line).catch(() => false)) return true; throw new Error(`waited ${limit} s for ${line}\n${log.slice(-8).join('\n')}`); };
+  const until = async (line, limit = 60) => { for (const end = Date.now() + limit * 1000; Date.now() < end; await nap(120)) { if (await run(line).catch(() => false)) return true; const broken = log.find((l) => l.startsWith('! ')); if (broken) throw new Error(`the page stopped: ${broken}`); } throw new Error(`waited ${limit} s for ${line}\n${log.slice(-8).join('\n')}`); };
   return {
     log, run, until, nap, ask,
     go: (url) => ask('Page.navigate', { url }),

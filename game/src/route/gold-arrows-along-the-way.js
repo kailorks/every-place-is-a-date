@@ -25,7 +25,7 @@ export class GoldArrows {
       let want = GAP * 1.3 - ((me.walked ?? 0) % GAP), run = 0, a = { x: me.x, z: me.z };
       for (let k = i + 1; k < pts.length && n < MOST; k++) {
         const b = pts[k], long = Math.hypot(b.x - a.x, b.z - a.z) || 1e-6, dx = (b.x - a.x) / long, dz = (b.z - a.z) / long;
-        while (want <= run + long && n < MOST) { this.set(n, a.x + dx * (want - run), a.z + dz * (want - run), dx, dz, me, t); n++; want += GAP * (1 + n * 0.02); }
+        while (want <= run + long && n < MOST) { this.set(n, a.x + dx * (want - run), a.z + dz * (want - run), dx, dz, me, t); n++; want += GAP * (1 + n * 0.05); }
         run += long; a = b;
       }
     }

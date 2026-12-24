@@ -10,16 +10,16 @@ const stand = (t) => m.compose(new THREE.Vector3(t.x, t.y, t.z), q.setFromAxisAn
 const withLuck = (g, luck) => { const c = new THREE.BufferGeometry(); for (const [n, a] of Object.entries(g.attributes)) c.setAttribute(n, a); c.setAttribute('luck', luck); return c; };
 export class Woods {
   constructor(ground) {
-    this.group = new THREE.Group(); this.sown = sow(ground); this.slices = []; this.close = {}; this.at = new THREE.Vector3(1e9, 0, 0); const paints = {}; for (const g of [true, false]) for (const c of [true, false]) paints[`${g}${c}`] = growingPaint(g, c);
+    this.group = new THREE.Group(); this.sown = sow(ground); this.slices = []; this.close = {}; this.at = new THREE.Vector3(1e9, 0, 0); const afar = { true: growingPaint(true), false: growingPaint(false) };
     for (const kind of KINDS) {
       const green = GREEN.has(kind), far = shapes[kind](1), tiny = shapes[kind](0), parts = Array.from({ length: SLICES }, () => []);
       for (const t of this.sown[kind]) parts[Math.min(SLICES - 1, Math.floor((dayAt(t.x, t.z) / DAYS_ROUND) * SLICES))].push(t);
       for (const list of parts) {
-        if (!list.length) continue; const luck = new THREE.InstancedBufferAttribute(Float32Array.from(list, (t) => t.luck), 1), mesh = new THREE.InstancedMesh(withLuck(far, luck), paints[`${green}false`], list.length), mid = new THREE.Vector3();
+        if (!list.length) continue; const luck = new THREE.InstancedBufferAttribute(Float32Array.from(list, (t) => t.luck), 1), mesh = new THREE.InstancedMesh(withLuck(far, luck), afar[green], list.length), mid = new THREE.Vector3();
         list.forEach((t, i) => { mesh.setMatrixAt(i, stand(t)); mid.x += t.x; mid.y += t.y; mid.z += t.z; }); mid.divideScalar(list.length); const reach = Math.max(...list.map((t) => Math.hypot(t.x - mid.x, t.y - mid.y, t.z - mid.z))) + 16; mesh.boundingSphere = new THREE.Sphere(mid, reach);
         this.group.add(mesh); this.slices.push({ mesh, far: mesh.geometry, tiny: withLuck(tiny, luck), mid, reach });
       }
-      const luck = new THREE.InstancedBufferAttribute(new Float32Array(MOST), 1), mesh = new THREE.InstancedMesh(withLuck(shapes[kind](2), luck), paints[`${green}true`], MOST); mesh.frustumCulled = false; mesh.count = 0; mesh.layers.enable(1); this.group.add(mesh); this.close[kind] = { mesh, luck };
+      const luck = new THREE.InstancedBufferAttribute(new Float32Array(MOST), 1), mesh = new THREE.InstancedMesh(withLuck(shapes[kind](2), luck), growingPaint(green, kind), MOST); mesh.frustumCulled = false; mesh.count = 0; mesh.layers.enable(1); this.group.add(mesh); this.close[kind] = { mesh, luck };
     }
   }
   /** Moves the fine trees along with you. */
