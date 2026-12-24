@@ -16,8 +16,8 @@ void main() {
     vec2 q = (fract(g) - 0.5) * vec2(1.0, 1.0); float s = star(q, 0.15 + 0.07 * h) * (0.75 + 0.25 * sin(uTime * (0.6 + h) + h * 40.0));
     col = mix(col, vec3(1.0, 0.82, 0.38), s * night);
   }
-  // the moon over Twelfth Night, the gilded sun over midsummer
-  vec2 m = vec2((fract(turn + 0.5) - 0.5 - 0.022) * 6.2832 * 1500.0, vWorld.y - 640.0) / 92.0; float md = length(m), bite = length(m - vec2(0.42, 0.16));
+  // the moon over Martinmas, when the nights draw in; the gilded sun over midsummer
+  vec2 m = vec2((fract(turn + 0.5) - 0.5 + 0.141) * 6.2832 * 1500.0, vWorld.y - 640.0) / 92.0; float md = length(m), bite = length(m - vec2(0.42, 0.16));
   col = mix(col, vec3(1.0, 0.95, 0.78), smoothstep(1.02, 0.98, md) * smoothstep(0.84, 0.88, bite));
   vec2 s = vec2((turn - 0.508) * 6.2832 * 1500.0, vWorld.y - 860.0) / 120.0; float sd = length(s), sa = atan(s.y, s.x);
   float ray = 1.28 + 0.42 * abs(fract(sa * 16.0 / 6.2832 + 0.03 * sin(sd * 9.0 + uTime)) - 0.5) * 2.0;

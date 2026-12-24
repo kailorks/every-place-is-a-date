@@ -6,6 +6,7 @@ import { SMALL_WISHES } from '../wishes/twenty-four-small-wishes.js';
 import { SIGHTS } from '../notice/fifty-two-sights.js';
 import { pic } from '../things/portraits-of-things.js';
 import { titleOf } from '../wishes/how-a-wish-is-answered.js';
+import { winterIn, monthsOfWinter } from '../winter/winter-comes-earlier-every-year.js';
 
 const ENDINGS = [
   { from: 12, id: 'even', title: 'The year comes out even', line: 'Three months of winter, and nine of everything else. The gate opens on a thirteenth spring, and nobody on the lake can remember why they were ever afraid.' },
@@ -20,9 +21,9 @@ export function endingFor(j) {
 export class EndingPage {
   constructor(choose) { this.box = put('ending-page away'); this.box.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { show(this.box, false); choose(b.dataset.do === 'again'); } }); }
   tell(e, j) {
-    const c = e.counts, sum = [[c.labours, LABOURS.length, 'Labours'], [c.wishes, SMALL_WISHES.length, 'wishes'], [c.sights, SIGHTS.length, 'sights'], [c.pages, 144, 'pages']]; show(this.box, true);
-    write(this.box, `<header><small>The thirteenth New Year</small><h1>${e.title}</h1></header><section><p>${e.line}</p><ol class="labours">${LABOURS.map((l) => `<li class="${j.done[l.id] !== undefined ? 'yes' : ''}">${pic(l.want ? l.want.join('.') : l.id === 'mar' ? 'lamb.lamb' : 'apple.blossom', l.want ? titleOf(...l.want) : l.title)}<b>${l.month}</b></li>`).join('')}</ol>
-      <div class="sums">${sum.map(([n, of, what]) => `<p><b>${n}</b><i>/${of}</i> ${what}</p>`).join('')}<p><b>${Math.round(j.calendar.daysWalked / 365)}</b> years walked in <b>12</b></p></div><div class="go"><button data-do="back">Walk back into Year XII</button><button data-do="again" class="less">Begin again</button></div></section>`);
+    const c = e.counts, sum = [[c.labours, LABOURS.length, 'Labours'], [c.wishes, SMALL_WISHES.length, 'wishes'], [c.sights, SIGHTS.length, 'sights'], [c.pages, 144, 'pages']], worst = monthsOfWinter(winterIn(12)); show(this.box, true);
+    write(this.box, `<header><small>The thirteenth New Year</small><h1>${e.title}</h1><p>${e.line}</p></header><section><div class="sums"><p class="winter"><b>${c.winter}</b> months of winter${c.winter < worst ? `<br>and not ${worst}` : ''}</p>${sum.map(([n, of, what]) => `<p><b>${n}</b><i>/${of}</i><br>${what}</p>`).join('')}<p><b>${Math.round(j.calendar.daysWalked / 365)}</b><br>years walked in 12</p></div><ol class="labours">${LABOURS.map((l) => `<li class="${j.done[l.id] !== undefined ? 'yes' : ''}">${pic(l.want ? l.want.join('.') : l.id === 'mar' ? 'lamb.lamb' : 'apple.blossom', l.want ? titleOf(...l.want) : l.title)}<b>${l.month}</b></li>`).join('')}</ol>
+      <div class="go"><button data-do="back">Walk back into Year XII</button><button data-do="again" class="less">Begin again</button></div></section>`);
   }
 }
 export { ENDINGS };

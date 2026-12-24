@@ -10,9 +10,11 @@ An open world laid round a lake, exactly one year long. January is at the top, J
 
 You are Tib, born on St Tib's Eve. In Year I you are eight. In Year XII you are nineteen, unless you walk back.
 
-![28 July, Year V, looking over the lake at January while the wild geese go by. The Candle Keeper wants fresh beeswax and yours is brittle, 83 days too old. Three ways to her: on, and it is older still; back or over the lake, and it is a new cake of beeswax](screenshots/1-walk-round-the-lake.jpg)
+![20 July, Year V, from the hill above the mill: the whole lake, with autumn on the left, winter on the far shore and spring on the right. Every landmark has its name over it and tells its year. The Candle Keeper wants fresh beeswax and yours is 75 days too old. Three ways to her: on, and it is older still; back or over the lake, and it is a new cake of beeswax](screenshots/1-walk-round-the-lake.jpg)
 
-![11 May of the same year. The fat goose is a gosling again, and the May Bride has her hand out](screenshots/2-a-gosling-again-by-may.jpg)
+![11 May of the same year. The fat goose is a gosling again, and it is at the May Bride's feet](screenshots/2-a-gosling-again-by-may.jpg)
+
+![The thirteenth New Year, from the dragon's back, with all twelve months below](screenshots/4-fly-out-by-the-last-gate.jpg)
 
 ## Play
 
@@ -39,10 +41,10 @@ node serve.ts      # then open http://localhost:8365 in desktop Chrome
 - **A route is a choice of year.** Any date can be reached three ways: on, back, or straight over the lake. They cost different time and different cold, and they land you in different years with different things in your hands. The card on the right prices all three.
 - **What you carry ages as you walk.** An egg is a gosling after 34 days, a fat goose after 122, an old gander after two years and a grey quill after seven. The May Bride wants the gosling. The Lord's Bailiff wants the goose. Fourteen kinds of thing have a life like this.
 - **You can always see where you are going.** A flag flies over the place, even on the far shore, and gold arrows lie along the way you chose.
-- **The far shore is half a year away.** Stand in September and look over the water at March. What you see there is this year's March, so the horizon is a calendar and every landmark on it tells you the year.
+- **The far shore is half a year away.** Stand in September and look over the water at March. What you see there is this year's March, so the horizon is a calendar. Every landmark on it has its name over it and tells you its year: six of twelve windows lit, eight stones standing, a candle burned down to 80 m.
 - **Winter grows.** It is three months long in Year I and gets sixteen days longer every year. Each of the twelve Labours of the Months holds it back again from the year you did it. Cross the last New Year and you see how it came out: there are four endings.
 - **Look up.** Now and then a skein of wild geese comes up from behind you. Whichever way they fly is the short way round to spring, and as long as you keep under them you go a quarter faster on their wind.
-- **Deeds stay done in later years.** Plant the King Oak in Year I and it is a sapling in Year III and a king in Year XII. Walk back and it is an acorn. Take ice to the windmill before Year VI or it burns.
+- **Deeds stay done in later years.** Plant the King Oak in Year I and it is a sapling in Year III and a king in Year XII. Walk back and it is an acorn. Take ice to the windmill before Year VI or it burns. What you gave somebody stays beside them and goes on ageing: the Bride's gosling is an old gander two years on.
 
 ## What is in it
 

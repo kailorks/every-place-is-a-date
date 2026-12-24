@@ -2,5 +2,5 @@
   { "name": "1-walk-round-the-lake.jpg", "query": "?shot=cover" },
   { "name": "2-a-gosling-again-by-may.jpg", "query": "?shot=gift" },
   { "name": "3-the-book-of-twelve-years.jpg", "query": "?shot=book" },
-  { "name": "4-fly-out-by-the-last-gate.jpg", "query": "?shot=gate" }
+  { "name": "4-fly-out-by-the-last-gate.jpg", "query": "?shot=end" }
 ]

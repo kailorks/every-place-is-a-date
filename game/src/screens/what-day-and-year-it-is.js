@@ -7,7 +7,7 @@ import { birthdaysHad } from '../date/how-old-you-are-this-year.js';
 export class DatePlate {
   constructor() { this.box = put('date-plate'); this.day = this.box.appendChild(document.createElement('h2')); this.line = this.box.appendChild(document.createElement('p')); this.warm = put('warmth', '<i></i><span></span>'); }
   tell(j) {
-    write(this.day, dateInWords(j.day)); write(this.line, `Year <b>${ROMAN[j.year]}</b> · you are ${birthdaysHad(j.year)}`);
+    const today = dateInWords(j.day); if (today !== this.shown) { this.shown = today; write(this.day, today); const wide = this.box.offsetWidth; document.body.style.setProperty('--plate', `${wide}px`); this.share = (wide + 30) / innerWidth; } write(this.line, `Year <b>${ROMAN[j.year]}</b> · you are ${birthdaysHad(j.year)}`);
     const cold = j.inWinter || j.warmth < 99; this.warm.classList.toggle('away', !cold); this.warm.classList.toggle('low', j.warmth < 32); this.warm.firstChild.style.width = `${Math.max(0, j.warmth)}%`; write(this.warm.lastChild, j.inWinter ? (j.warmth < 32 ? 'Find a fire!' : 'Winter is taking your warmth') : 'Warming up');
   }
 }

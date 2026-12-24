@@ -12,7 +12,7 @@ export const ALL_WISHES = [...LABOURS, ...SMALL_WISHES];
 export class Journey {
   constructor(kept = {}) {
     this.calendar = new Calendar(kept.year ?? STARTS.year, kept.day ?? STARTS.day); this.calendar.daysWalked = kept.walked ?? 0;
-    this.pack = kept.pack ?? []; this.done = kept.done ?? {}; this.tally = kept.tally ?? {}; this.rides = new Set(kept.rides ?? ['foot']); this.pages = new Set(kept.pages ?? []); this.sights = new Set(kept.sights ?? []);
+    this.pack = kept.pack ?? []; this.done = kept.done ?? {}; this.tally = kept.tally ?? {}; this.given = kept.given ?? {}; this.rides = new Set(kept.rides ?? ['foot']); this.pages = new Set(kept.pages ?? []); this.sights = new Set(kept.sights ?? []);
     this.warmth = kept.warmth ?? 100; this.following = kept.following ?? 'sep'; this.metres = kept.metres ?? 0; this.finished = kept.finished ?? false;
   }
   get year() { return this.calendar.year; }
@@ -36,5 +36,5 @@ export class Journey {
   walkTo(day) { const turned = this.calendar.walkTo(day), gone = this.pack.filter((t) => !this.stage(t)); if (gone.length) this.pack = this.pack.filter((t) => !gone.includes(t)); return { turned, gone }; }
   /** Ice drips wherever it is not winter. */
   drip(seconds) { if (this.inWinter) return []; const wet = []; for (const t of this.pack) if (t.left !== undefined) { t.left -= seconds; if (t.left <= 0) wet.push(t); } if (wet.length) this.pack = this.pack.filter((t) => !wet.includes(t)); return wet; }
-  keep() { const { year, day, daysWalked } = this.calendar; return { year, day, walked: daysWalked, pack: this.pack, done: this.done, tally: this.tally, rides: [...this.rides], pages: [...this.pages], sights: [...this.sights], warmth: this.warmth, following: this.following, metres: Math.round(this.metres), finished: this.finished }; }
+  keep() { const { year, day, daysWalked } = this.calendar; return { year, day, walked: daysWalked, pack: this.pack, done: this.done, tally: this.tally, given: this.given, rides: [...this.rides], pages: [...this.pages], sights: [...this.sights], warmth: this.warmth, following: this.following, metres: Math.round(this.metres), finished: this.finished }; }
 }

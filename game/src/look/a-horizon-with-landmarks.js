@@ -18,7 +18,7 @@ export class Horizon {
   /** `stateOf(landmark)` gives the year shown there and whatever deeds have changed it. */
   dress(stateOf) {
     for (const s of this.stands) {
-      const state = stateOf(s.l), key = JSON.stringify(state); if (key === s.key) continue; s.key = key;
+      const state = stateOf(s.l), key = JSON.stringify(state); if (key === s.key) continue; s.key = key; s.state = state;
       for (const old of [...s.spot.children]) { old.traverse((o) => o.geometry?.dispose()); s.spot.remove(old); }
       const still = new Mason(); s.by.build(still, state); const whole = still.finish(); whole.computeBoundingBox(); s.top = s.spot.position.y + whole.boundingBox.max.y; s.spot.add(this.stand(whole, s.paint));
       s.mover = null;
@@ -28,6 +28,8 @@ export class Horizon {
   }
   /** How high a landmark reaches this year, in metres above the lake. */
   topOf(id) { return this.stands.find((s) => s.l.id === id)?.top ?? 0; }
+  /** The shape a landmark has at the moment: its year, and whatever your deeds have done to it. */
+  stateOf(id) { return this.stands.find((s) => s.l.id === id).state; }
   /** The tops of the great chimneys, as [x, y, z, how big]. */
   chimneys() { return this.stands.flatMap(({ by, spot }) => { spot.updateMatrixWorld(); return (by.smoke ?? []).map((c) => [...new THREE.Vector3(...c).applyMatrix4(spot.matrixWorld).toArray(), 4.2]); }); }
   stand(geometry, paint) { const m = new THREE.Mesh(geometry, paint); m.layers.enable(1); return m; }

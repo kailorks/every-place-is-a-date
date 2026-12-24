@@ -20,7 +20,7 @@ export function tryWish(journey, wish) {
 }
 export function answerWish(journey, wish) {
   const t = tryWish(journey, wish); if (!t.ok) return { ...t, finished: false };
-  if (t.slot >= 0) journey.pack.splice(t.slot, 1);
+  const [thing] = t.slot >= 0 ? journey.pack.splice(t.slot, 1) : []; if (thing) journey.given[wish.id] = { kind: thing.kind, born: thing.born };
   if (wish.times) { (journey.tally[wish.id] ??= []).push(markOf(journey, wish)); if (journey.tally[wish.id].length < wish.times) return { ok: true, finished: false, count: journey.tally[wish.id].length }; }
   journey.done[wish.id] = journey.year; return { ok: true, finished: true };
 }

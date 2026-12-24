@@ -8,7 +8,6 @@ import { ROMAN } from '../date/walk-round-and-a-year-goes-by.js';
 import { counted } from '../screens/true-counts.js';
 import { SIGHTS } from '../notice/fifty-two-sights.js';
 import { titleOf, countOf, article } from '../wishes/how-a-wish-is-answered.js';
-import { dateInWords } from '../date/every-place-is-a-date.js';
 
 const DEED = { mar: 'lamb.lamb', may: 'apple.blossom' };
 export class Book {
@@ -17,7 +16,7 @@ export class Book {
   tell() {
     if (this.wait-- > 0) return; this.wait = 20; const j = this.play.journey, c = this.play.choosing, n = counted(j); this.rings.draw(j, this.play.walker, c.ways, c.chosen, c.goal);
     write(this.left, `<h2>Twelve Labours</h2><ol>${LABOURS.map((l) => { const did = j.done[l.id]; return `<li data-wish="${l.id}" class="${did !== undefined ? 'did' : ''} ${j.following === l.id ? 'on' : ''}">${pic(l.want ? l.want.join('.') : DEED[l.id])}<b>${l.month}</b><span>${l.want ? titleOf(...l.want) : l.act.toLowerCase()}</span><em>${did !== undefined ? `Year ${ROMAN[did]}` : l.times ? `${countOf(j, l)} of ${l.times}` : l.years ? `by ${ROMAN[l.years[1]]}` : ''}</em></li>`; }).join('')}</ol>`);
-    const met = SMALL_WISHES.filter((w) => j.met.has(w.id)).sort((a, b) => (j.done[a.id] ? 1 : 0) - (j.done[b.id] ? 1 : 0)).slice(0, 5);
-    write(this.right, `<h2>Year ${ROMAN[j.year]}, ${dateInWords(j.day, true)}</h2><p>A ring is a year, a square is a month, white is winter. Each star is a Labour, and thins the winters after it.</p><dl><div><dt>${n.pages}</dt><dd>of 144 pages</dd></div><div><dt>${n.sights}</dt><dd>of ${SIGHTS.length} sights</dd></div><div><dt>${n.wishes}</dt><dd>of ${SMALL_WISHES.length} wishes</dd></div><div><dt>${n.winter}</dt><dd>winter months in Year XII</dd></div></dl><h3>They have asked for</h3><ol>${met.length ? met.map((w) => `<li data-wish="${w.id}" class="${j.done[w.id] !== undefined ? 'did' : ''} ${j.following === w.id ? 'on' : ''}">${pic(w.want.join('.'))}<b>${w.who}</b><span>${article(titleOf(...w.want))}</span></li>`).join('') : '<li class="none">Nobody yet. Two people in every village want something.</li>'}</ol><p class="hint">${key('M')} close the book</p>`);
+    const met = SMALL_WISHES.filter((w) => j.met.has(w.id)).sort((a, b) => (j.done[a.id] ? 1 : 0) - (j.done[b.id] ? 1 : 0)).slice(0, 4);
+    write(this.right, `<h2>12 rings, 12 years</h2><p>A square is a month. White is winter. Each gold star is a Labour, and thins the winters after it.</p><dl><div><dt>${n.pages}<i>/144</i></dt><dd>pages</dd></div><div><dt>${n.sights}<i>/${SIGHTS.length}</i></dt><dd>sights</dd></div><div><dt>${n.wishes}<i>/${SMALL_WISHES.length}</i></dt><dd>wishes</dd></div><div><dt>${n.winter}</dt><dd>months of winter by Year XII</dd></div></dl><h3>Asked for</h3><ol>${met.length ? met.map((w) => `<li data-wish="${w.id}" class="${j.done[w.id] !== undefined ? 'did' : ''} ${j.following === w.id ? 'on' : ''}">${pic(w.want.join('.'))}<b>${w.who}</b><span>${article(titleOf(...w.want))}</span></li>`).join('') : '<li class="none">Nobody yet. Two people in every village want something.</li>'}</ol><p class="hint">${key('M')} close the book</p>`);
   }
 }
