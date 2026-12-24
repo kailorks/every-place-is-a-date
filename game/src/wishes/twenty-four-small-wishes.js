@@ -1,0 +1,28 @@
+// Two people in every village want something. Nobody wants it at the age it is where you find it.
+const wish = (id, village, who, want, ask, done, more = {}) => ({ id, at: village, who, want: want.split(' '), ask, done, small: true, ...more });
+export const SMALL_WISHES = [
+  wish('maud', 'v-jan', 'Old Maud', 'lamb sheep', 'My hands ache. Bring me something woolly, and grown.', 'Mittens by morning.'),
+  wish('hob', 'v-jan', 'Hob the Baker', 'cheese ripe', 'Twelfth cake wants a ripe cheese beside it.', 'Hob cuts you the slice with the bean in it.'),
+  wish('illuminator', 'v-feb', 'Brother Ambrose', 'moth scales', 'I’m gilding February. A pinch of gold dust, please.', 'He paints you into the margin, on a hare.'),
+  wish('nurse', 'v-feb', 'Nurse Agnes', 'oak sprout', 'I want to show the little ones what waiting looks like.', 'They water it. They wait.'),
+  wish('goosegirl', 'v-mar', 'Goose Girl Joan', 'goose gander', 'My geese want a grandfather to boss them.', 'He bosses them.'),
+  wish('welltoad', 'v-mar', 'Well-wife Sib', 'frog toad', 'A well’s not wise till there’s an old toad in it.', 'The well begins to answer questions.'),
+  wish('orchard', 'v-apr', 'Orchard Wat', 'apple pip', 'I’ve blossom enough. I want next year’s tree.', 'In it goes. See you in four years.'),
+  wish('pond', 'v-apr', 'Tam by the pond', 'frog tadpole', 'I had a tadpole. Somebody walked off with the spring.', 'It has legs already!'),
+  wish('bride', 'v-may', 'The May Bride', 'goose gosling', 'Something small and yellow to walk in front of me.', 'It walks in front of her, very slowly.'),
+  wish('may-cheese', 'v-may', 'Piers the Piper', 'cheese young', 'Piping’s hungry work. A young cheese, not a fresh one.', 'He plays you a tune with his mouth full.'),
+  wish('silk', 'v-jun', 'Silk Alys', 'moth caterpillar', 'A hawthorn caterpillar, before it shuts itself up.', 'It eats her hat.'),
+  wish('hay', 'v-jun', 'Haymaker Dickon', 'lamb lamb', 'My girl’s never seen a lamb. Only sheep, she says.', 'Now she has.'),
+  wish('oven', 'v-jul', 'Baker Cecily', 'candle stub', 'My oven’s out, and only Candlemas fire lights it.', 'The oven roars. Bread for all July.'),
+  wish('verjuice', 'v-jul', 'Cook Gilbert', 'grape sour', 'Sour grapes for the sauce. They’re ripe where they grow, curse it.', 'His whole face folds up. Perfect.'),
+  wish('fair', 'v-aug', 'Fairground Nell', 'moth butterfly', 'A painted butterfly for my tent. Alive, mind.', 'A penny a look. You look free.'),
+  wish('cider', 'v-aug', 'Cider Hodge', 'apple green', 'Green and sour! The red ones make it sickly.', 'You’ll want a bucket.'),
+  wish('vintner', 'v-sep', 'Vintner Rose', 'pig pig', 'We tread the grapes, the pig eats the skins.', 'The pig is delighted.'),
+  wish('reeve', 'v-sep', 'Reeve Oswin', 'corn sheaf', 'Tithe’s due. One golden sheaf, last October’s seed.', 'Tithe paid. The barn doors shut.'),
+  wish('shepherd', 'v-oct', 'Shepherd Luke', 'lamb ram', 'I need a ram with horns on him. Two years’ worth.', 'He looks at Luke. Luke steps back.'),
+  wish('witch', 'v-oct', 'Goody Hallow', 'frog frog', 'Never you mind what for.', 'It’s for company, it turns out.'),
+  wish('weaver', 'v-nov', 'Weaver Tibbot', 'grape new', 'New wine at Martinmas, as my father drank it.', 'He sings the song about the goose.'),
+  wish('pigwife', 'v-nov', 'Pigwife Meg', 'oak acorn', 'Acorns! Before they sprout.', 'You have never been so popular with pigs.'),
+  wish('scribe', 'v-dec', 'The Scribe', 'goose quill', 'A grey quill, to write down what you did.', 'He writes: “They came round again.”'),
+  wish('yule-tree', 'v-dec', 'Little Noll', 'oak potted', 'A tree! Indoors! In a pot!', 'It is taller than Noll.'),
+];

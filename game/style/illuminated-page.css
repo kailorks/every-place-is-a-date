@@ -1,0 +1,13 @@
+/* The page over the picture: vellum cards, red and blue ink, gold rules. One unit, --u, is a hundredth of the picture's width. */
+@font-face { font-family: "Grenze Gotisch"; src: url(../vendor/fonts/grenze-gotisch-latin-wght-normal.woff2) format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Alegreya Sans"; src: url(../vendor/fonts/alegreya-sans-latin-700-normal.woff2) format("woff2"); font-weight: 700; }
+@font-face { font-family: "Alegreya Sans"; src: url(../vendor/fonts/alegreya-sans-latin-800-normal.woff2) format("woff2"); font-weight: 800; }
+@font-face { font-family: "Alegreya Sans"; src: url(../vendor/fonts/alegreya-sans-latin-900-normal.woff2) format("woff2"); font-weight: 900; }
+:root { --vellum: #fdf3dc; --shade: #f3e0b6; --ink: #2a1a22; --red: #b8281f; --blue: #1f3f9c; --gold: #f2b92e; --leaf: #2c7a3c; --night: #1f2f78; --u: min(1vw, 1.6vh); }
+* { box-sizing: border-box; margin: 0; padding: 0; } html, body { height: 100%; overflow: hidden; background: #10163a; color: var(--ink); font: 700 calc(1.55 * var(--u))/1.2 "Alegreya Sans", sans-serif; user-select: none; }
+#land { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; } #page { position: fixed; inset: 0; pointer-events: none; }
+#page > * { position: absolute; transition: opacity .25s, transform .25s; } #page .away { opacity: 0; visibility: hidden; pointer-events: none !important; } .posed * { transition: none !important; animation: none !important; }
+h1, h2, h3 { font-family: "Grenze Gotisch", serif; font-weight: 700; line-height: 1; } ol, ul { list-style: none; }
+kbd { font: 900 .84em "Alegreya Sans", sans-serif; background: var(--ink); color: #fff; border-radius: .3em; padding: .1em .45em .12em; margin: 0 .1em; }
+.date-plate, .wish-card, .your-call, .scroll, .prompt, .slot { background: linear-gradient(var(--vellum), var(--shade)); border: calc(.2 * var(--u)) solid var(--ink); box-shadow: inset 0 0 0 calc(.16 * var(--u)) var(--vellum), inset 0 0 0 calc(.3 * var(--u)) var(--gold); border-radius: calc(.6 * var(--u)); }
+.pic { display: block; aspect-ratio: 1; background: var(--portraits) no-repeat; background-size: var(--sheet); }

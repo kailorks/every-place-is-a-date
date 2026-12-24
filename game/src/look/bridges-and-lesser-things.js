@@ -1,0 +1,38 @@
+// The river bridge, the way-marks that name each month, and the small places where things are found.
+import * as THREE from '../../vendor/three.module.min.js';
+import { Mason, STONE, PLANK, GOLD, LEAF, PLAIN, TILE, GLOW } from '../landmarks/the-mason.js';
+import { BRIDGE } from '../land/where-you-can-stand.js';
+import { SOURCES } from '../wishes/where-things-are-found.js';
+import { MONTHS, dayNamed, placeOn, angleOfDay } from '../date/every-place-is-a-date.js';
+import { roadPlace, roadHeading, roadRadius } from '../land/where-the-road-runs.js';
+import { builtPaint } from './how-built-things-are-painted.js';
+
+for (const s of SOURCES) { s.day = dayNamed(...s.on) + 0.5; Object.assign(s, placeOn(s.day, s.out)); s.turn = -angleOfDay(s.day); }
+const PLACES = {
+  goose: (m) => { m.paint('#b98a4a', PLANK); for (let i = 0; i < 16; i++) { const a = i * 0.8; m.pole([Math.sin(a) * 1.1, 0.1 + (i % 3) * 0.12, Math.cos(a) * 1.1], [Math.sin(a + 0.9) * 1.1, 0.25 + (i % 3) * 0.12, Math.cos(a + 0.9) * 1.1], 0.14, 0.1, 4); } m.paint('#fffaf0'); for (let i = 0; i < 3; i++) m.at(Math.sin(i * 2.1) * 0.4, 0.45, Math.cos(i * 2.1) * 0.4, () => m.ball(0.3, { sy: 1.3 })); },
+  frog: (m) => { m.paint('#3f86a8').drum(2.4, 2.4, 0.1, 14, 0.04); m.paint('#5d9b4a', LEAF); for (let i = 0; i < 12; i++) m.at(Math.sin(i * 0.9) * 2.4, 0, Math.cos(i * 0.9) * 2.4, () => m.spire(0.13, 1.7 + (i % 3) * 0.4, 4)); m.paint('#d8ecd8'); for (let i = 0; i < 7; i++) m.at(Math.sin(i * 2.4) * 0.8, 0.2, Math.cos(i * 1.7) * 0.8, () => m.ball(0.24, { rings: 4, sides: 7 })); },
+  lamb: (m) => { m.paint('#8a5c33', PLANK); m.round(12, 3.4, () => { m.box(0.2, 1.5, 0.2); m.at(0.9, 0.5, 0, () => m.box(1.8, 0.16, 0.1)); m.at(0.9, 1.05, 0, () => m.box(1.8, 0.16, 0.1)); }); m.paint('#fffaf0'); for (const [x, z] of [[-1, 0.4], [1, -0.6], [0.4, 1.3]]) m.at(x, 0.62, z, () => { m.ball(0.5, { sz: 1.3, rings: 5, sides: 8 }); m.paint('#3a3038').at(0, 0.22, 0.75, () => m.ball(0.24, { rings: 4, sides: 6 })); m.paint('#fffaf0'); }); },
+  pig: (m) => { m.paint('#a89c94', STONE); m.round(9, 2.9, (i) => i && m.box(1.9, 1, 0.5)); m.at(0, 0, -1.6, () => { m.box(2.8, 1.5, 1.8); m.paint('#b5633a', TILE).roof(3, 2.2, 1.1, 1.5); }); m.paint('#f2a7a0'); for (const [x, z] of [[-0.8, 0.8], [0.9, 0.4]]) m.at(x, 0.42, z, () => { m.ball(0.42, { sz: 1.5, rings: 5, sides: 8 }); m.at(0, 0.02, 0.62, () => m.ball(0.2)); }); },
+  apple: (m) => { m.paint('#8a5c33', PLANK).drum(0.95, 1.15, 1.1, 10); m.paint('#d8342c'); for (let i = 0; i < 9; i++) m.at(Math.sin(i * 2.4) * 0.6, 1.12, Math.cos(i * 2.4) * 0.6, () => m.ball(0.27, { rings: 5, sides: 7 })); m.paint('#8a5c33', PLANK).pole([1.6, 0, 0.3], [2.5, 4.4, -0.4], 0.09); m.pole([2.2, 0, 0.3], [3.0, 4.4, -0.4], 0.09); for (let i = 1; i < 7; i++) m.pole([1.6 + i * 0.13, i * 0.62, 0.3 - i * 0.1], [2.2 + i * 0.115, i * 0.62, 0.3 - i * 0.1], 0.06); },
+  moth: (m) => { m.paint('#5a9b48', LEAF); for (const [x, y, z, r] of [[0, 1.3, 0, 1.5], [1.4, 0.9, 0.3, 1.1], [-1.3, 0.95, 0.2, 1.15]]) m.at(x, y, z, () => m.ball(r, { sy: 0.85 })); m.paint('#ffffff'); for (let i = 0; i < 26; i++) m.at(Math.sin(i * 2.4) * (1 + (i % 4) * 0.4), 0.9 + (i % 5) * 0.38, Math.cos(i * 2.4) * 1.3, () => m.ball(0.14, { rings: 3, sides: 5 })); },
+  wax: (m) => { for (const x of [-1.6, 0, 1.6]) m.at(x, 0, 0, () => { m.paint('#8a5c33', PLANK).box(1.3, 0.7, 1.3); m.paint('#dba84a'); for (let k = 0; k < 6; k++) m.at(0, 0.85 + k * 0.24, 0, () => m.hoop(0.60 * Math.sqrt(1 - (k / 6.4) ** 2), 0.15, 0, 12, 5)); m.paint('#3a2418').at(0, 0.95, 0.68, () => m.ball(0.16, { sz: 0.4, rings: 4, sides: 6 })); }); },
+  cheese: (m) => { m.paint('#8a5c33', PLANK).box(3.6, 1, 1.4); for (const [x, y] of [[-1.1, 1], [0, 1], [1.1, 1], [-0.55, 1.45], [0.55, 1.45]]) m.paint('#ffe08a').at(x, y, 0, () => m.drum(0.52, 0.52, 0.42, 12)); m.paint('#fffaf0').at(2.6, 0, 0.3, () => { m.drum(0.42, 0.36, 0.9, 9); m.drum(0.24, 0.3, 0.3, 9, 0.9); }); },
+  grape: (m) => { m.paint('#8a5c33', PLANK).drum(0.8, 1.05, 1.05, 10); m.paint('#6a2f86'); for (let i = 0; i < 13; i++) m.at(Math.sin(i * 2.4) * 0.6 * ((i % 3) / 2.4 + 0.2), 1.1 + (i % 2) * 0.16, Math.cos(i * 2.4) * 0.6, () => m.ball(0.22, { rings: 4, sides: 6 })); },
+  corn: (m) => { m.paint('#c99a55', PLANK).turned([[0.7, 0], [0.95, 0.8], [0.85, 0.85], [0, 0.62]], 12); m.paint('#ffd86a').drum(0.8, 0.5, 0.2, 10, 0.66); m.paint('#8a5c33').hoop(0.95, 0.1, 0.8, 12, 4); m.paint('#e0b45a').at(1.7, 0, 0, () => m.turned([[0.5, 0], [0.66, 0.6], [0.36, 1.3], [0.5, 1.5]], 9, { flat: false })); },
+  oak: (m) => { m.paint('#8a5c33', PLANK).drum(1.3, 1.15, 0.8, 11); m.paint('#d9b98a').drum(1.12, 1.12, 0.06, 11, 0.8); for (let i = 0; i < 6; i++) m.at(Math.sin(i * 1.9) * 0.62, 0.98, Math.cos(i * 1.9) * 0.62, () => { m.paint('#c98f3a').ball(0.17, { sy: 1.3, rings: 5, sides: 7 }); m.paint('#7a5136').at(0, 0.12, 0, () => m.ball(0.19, { sy: 0.7, rings: 4, sides: 7 })); }); },
+  ice: (m) => { m.paint('#2c5f9c').drum(1.5, 1.5, 0.08, 9, 0.12); m.paint('#cfe8ff'); for (const [x, z, t] of [[2, 0.4, 0.3], [2.3, -0.9, 1.0], [2.1, -0.2, 0.7]]) m.at(x, t > 0.6 ? 0.8 * (t - 0.3) : 0, z, () => m.box(1, 0.85, 0.85), { turn: t }); m.paint('#8a5c33', PLANK).pole([-1.6, 0, 0.6], [-1.9, 2.4, 0.4], 0.08); m.paint('#9aa4b8').at(-1.9, 2.3, 0.4, () => m.box(0.8, 0.3, 0.16)); },
+  candle: (m) => { m.paint('#a89c94', STONE).box(3, 0.8, 1.6); m.paint('#fff2d2'); for (let i = 0; i < 6; i++) m.at(-1.2 + i * 0.48, 0.8, (i % 2) * 0.4 - 0.2, () => { m.paint('#fff2d2').drum(0.13, 0.12, 0.8 + (i % 3) * 0.2, 7); m.paint('#ffb43a', GLOW).at(0, 0.86 + (i % 3) * 0.2, 0, () => m.ball(0.12, { sy: 1.8, rings: 5, sides: 6 })); }); },
+};
+export function makeLesserThings(ground, walls) {
+  const m = new Mason();
+  m.at(BRIDGE.x, 0, BRIDGE.z, () => { // built along its own x
+    const steps = 14, y = (s) => BRIDGE.high + 3.4 * (1 - s * s) - 1.2; for (let i = 0; i < steps * 2; i++) { const s = (i + 0.5) / steps - 1; m.paint(i % 2 ? '#a9743f' : '#9a6636', PLANK).at(s * BRIDGE.half, y(s) - 0.32, 0, () => m.box(BRIDGE.half / steps + 0.05, 0.3, BRIDGE.wide * 2), { lean: -Math.atan((2 * 3.4 * s) / BRIDGE.half) }); }
+    for (const q of [-1, 1]) { m.paint('#7a4a2c', PLANK); const rail = []; for (let i = 0; i <= 10; i++) { const s = i / 5 - 1; rail.push([s * BRIDGE.half, y(s) + 1.3, q * BRIDGE.wide]); m.pole([s * BRIDGE.half, y(s) - (Math.abs(s) < 0.7 ? 5 : 1.2), q * BRIDGE.wide], [s * BRIDGE.half, y(s) + 1.45, q * BRIDGE.wide], 0.2); } m.bough(rail, 0.17, 0.17, 5); for (const s of [-1, 1]) { m.paint('#efe2c4', STONE).at(s * BRIDGE.half, y(1) - 2.5, q * BRIDGE.wide, () => m.box(1.3, 5.2, 1.3)); m.paint('#ffd45e', GOLD).at(s * BRIDGE.half, y(1) + 3.2, q * BRIDGE.wide, () => m.ball(0.55)); } }
+  }, { turn: Math.PI / 2 - BRIDGE.heading });
+  MONTHS.forEach((mo, i) => { // a gilded post where each month begins
+    const day = mo.from + 0.6, r = roadRadius(day) - 6.4, p = placeOn(day, r); if (i === 0) return; m.at(p.x, ground.heightAt(p.x, p.z) - 0.2, p.z, () => { m.paint('#efe2c4', STONE).box(1.5, 0.8, 1.5); m.paint(i % 2 ? '#2d5fb8' : '#c8372a', PLAIN).turned([[0.42, 0.8], [0.3, 5.2]], 9); m.paint('#ffd45e', GOLD); m.at(0, 5.7, 0, () => { m.ball(0.62); for (let k = 0; k < 10; k++) m.at(0, 0, 0, () => m.slab([[-0.2, 0.6], [0.2, 0.6], [0, 1.35]], 0.16), { lean: (k * Math.PI) / 5 }); }); for (let k = 0; k <= i; k++) m.at(0, 1.1 + k * 0.32, 0, () => m.hoop(0.44, 0.075, 0, 9, 4)); }, { turn: -angleOfDay(day) }); walls.add(p.x, p.z, 0.8);
+  });
+  for (const s of SOURCES) m.at(s.x, ground.heightAt(s.x, s.z), s.z, () => PLACES[s.kind](m), { turn: s.turn, size: 1.25 });
+  const mesh = new THREE.Mesh(m.finish(), builtPaint({ snow: 1 })); mesh.layers.enable(1); return mesh;
+}
+export { roadPlace, roadHeading };

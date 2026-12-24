@@ -1,0 +1,1 @@
+{ "name": "twelvemonth", "private": true, "type": "module", "engines": { "node": ">=22" }, "scripts": { "play": "node serve.ts", "prove": "node proof/every-wish-can-be-answered.mjs && node proof/ride-each-way-and-time-it.mjs" } }

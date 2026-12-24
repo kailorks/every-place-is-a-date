@@ -1,0 +1,19 @@
+// The one wish you are following: who wants it, the whole life of the thing they want, and which age of it will do.
+import { put, write } from './pen-and-vellum.js';
+import { pic } from '../things/portraits-of-things.js';
+import { titleOf, countOf, article } from '../wishes/how-a-wish-is-answered.js';
+import { LIFELINES, daysToStage } from '../ripen/what-you-carry-ages-as-you-walk.js';
+import { ROMAN } from '../date/walk-round-and-a-year-goes-by.js';
+import { dateInWords } from '../date/every-place-is-a-date.js';
+
+export class WishCard {
+  constructor() { this.box = put('wish-card'); }
+  tell(j, wish, goal) {
+    if (!wish) { write(this.box, '<h3>Every wish answered</h3><p class="step">Walk on to the thirteenth New Year.</p>'); return; }
+    const [kind, stage] = wish.want ?? [], held = kind && j.pack.find((t) => t.kind === kind), now = held && j.stage(held), line = kind && LIFELINES[kind];
+    const life = line && !line.season ? `<ol class="life">${line.stages.map((s) => `<li class="${s.id === stage ? 'wanted' : ''} ${now?.id === s.id ? 'now' : ''}">${pic(`${kind}.${s.id}`, s.title)}</li>`).join('')}</ol>` : line ? `<ol class="life"><li class="wanted ${held ? 'now' : ''}">${pic(`${kind}.${stage}`)}</li></ol>` : '';
+    const limit = wish.years ? `, by Year ${ROMAN[wish.years[1]]}` : '', count = wish.times ? ` (${countOf(j, wish)} of ${wish.times})` : '', days = held && daysToStage(kind, held.born, j.moment, stage);
+    const step = !kind ? `${wish.act} ${wish.ages ? 'at each age' : 'in another year'}${count}` : !held ? `First: ${goal?.source?.verb.toLowerCase() ?? ''}, ${dateInWords(goal?.day ?? 0)}` : goal?.stable ? `First: climb on the ${goal.stable.ride.name}, ${dateInWords(goal.day)}` : now.id === stage ? `Take it to ${dateInWords(goal?.day ?? 0)}${limit}${count}` : days > 0 ? `${Math.ceil(days)} more days and it is ${article(titleOf(kind, stage))}` : days < 0 ? `${Math.ceil(-days)} days too old. Walk back` : `Keep it cold as far as ${dateInWords(goal?.day ?? 0)}${limit}`;
+    write(this.box, `<h3>${wish.title ?? `${wish.who} wants ${article(titleOf(kind, stage))}`}</h3>${life}<p class="step">${step}</p>`);
+  }
+}
