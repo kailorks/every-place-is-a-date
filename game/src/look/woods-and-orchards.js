@@ -1,4 +1,4 @@
-// Puts thousands of trees on the land. The hundred nearest you are finely drawn; all the others are simple, and fold away where a fine one stands.
+// Puts thousands of trees on the land. The hundred nearest you are finely drawn, and simple ones cast their shadows; all the others are simple, and fold away where a fine one stands.
 import * as THREE from '../../vendor/three.module.min.js';
 import { sow, KINDS } from '../land/what-grows-in-which-month.js';
 import { dayAt, DAYS_ROUND } from '../date/every-place-is-a-date.js';
@@ -19,13 +19,14 @@ export class Woods {
         list.forEach((t, i) => { mesh.setMatrixAt(i, stand(t)); mid.x += t.x; mid.y += t.y; mid.z += t.z; }); mid.divideScalar(list.length); const reach = Math.max(...list.map((t) => Math.hypot(t.x - mid.x, t.y - mid.y, t.z - mid.z))) + 16; mesh.boundingSphere = new THREE.Sphere(mid, reach);
         this.group.add(mesh); this.slices.push({ mesh, far: mesh.geometry, tiny: withLuck(tiny, luck), mid, reach });
       }
-      const luck = new THREE.InstancedBufferAttribute(new Float32Array(MOST), 1), mesh = new THREE.InstancedMesh(withLuck(shapes[kind](2), luck), growingPaint(green, kind), MOST); mesh.frustumCulled = false; mesh.count = 0; mesh.layers.enable(1); this.group.add(mesh); this.close[kind] = { mesh, luck };
+      const luck = new THREE.InstancedBufferAttribute(new Float32Array(MOST), 1), paint = growingPaint(green, kind), [mesh, shade] = [shapes[kind](2), far].map((g) => new THREE.InstancedMesh(withLuck(g, luck), paint, MOST)); shade.instanceMatrix = mesh.instanceMatrix; shade.layers.set(1);
+      for (const one of [mesh, shade]) { one.frustumCulled = false; one.count = 0; this.group.add(one); } this.close[kind] = { mesh, shade, luck };
     }
   }
   /** Moves the fine trees along with you. */
   attend(eye) {
     if (Math.hypot(eye.x - this.at.x, eye.z - this.at.z) < 4) return; this.at.copy(eye); nearTrees.value.set(eye.x, CLOSE, eye.z);
-    for (const kind of KINDS) { const c = this.close[kind]; let n = 0; for (const t of this.sown[kind]) if (n < MOST && Math.hypot(t.x - eye.x, t.z - eye.z) < CLOSE) { c.mesh.setMatrixAt(n, stand(t)); c.luck.array[n++] = t.luck; } c.mesh.count = n; c.mesh.instanceMatrix.needsUpdate = c.luck.needsUpdate = true; }
+    for (const kind of KINDS) { const c = this.close[kind]; let n = 0; for (const t of this.sown[kind]) if (n < MOST && Math.hypot(t.x - eye.x, t.z - eye.z) < CLOSE) { c.mesh.setMatrixAt(n, stand(t)); c.luck.array[n++] = t.luck; } c.mesh.count = c.shade.count = n; c.mesh.instanceMatrix.needsUpdate = c.luck.needsUpdate = true; }
     for (const s of this.slices) { const d = s.mid.distanceTo(eye) - s.reach; s.mesh.geometry = d < 210 ? s.far : s.tiny; if (d < 20) s.mesh.layers.enable(1); else s.mesh.layers.disable(1); }
   }
   get count() { return KINDS.reduce((n, k) => n + this.sown[k].length, 0); }

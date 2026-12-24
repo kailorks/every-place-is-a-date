@@ -26,7 +26,7 @@ export class YourCall {
   /** `ways` as priced, `hands` what each would put in your hands, `fits` whether that answers the wish. */
   tell(ways, chosen, wish) {
     if (!ways || ways[chosen]?.seconds < ARRIVED) { this.box.classList.add('away'); return; } this.box.classList.remove('away');
-    write(this.box, `<h3>Your call<small>${wish.want ? 'which year will you arrive in?' : ways.length > 1 ? 'three ways there' : 'one way left'}</small></h3>` + ways.map((w, i) => {
+    write(this.box, `<h3>Your call<small class="ask">${wish.want ? 'which year will you arrive in?' : 'three ways there'}</small><small class="again"><kbd>Q</kbd> other ways</small></h3>` + ways.map((w, i) => {
       const name = called(w); if (!w.open) return `<div class="way shut">${icon(w.id)}<b>${name}</b><u></u><span class="cost">${w.year < 1 ? 'There was no year before the first' : 'Past the last New Year'}</span></div>`;
       const h = w.held, get = h ? `${h.stage ? pic(`${h.kind}.${h.stage.id}`) : ''}<em class="${w.fits ? 'yes' : 'no'}">${h.stage ? h.stage.title.replace(/, lit$/, '') : 'not born yet'}${w.fits ? ' ✓' : w.fits === false && h.stage ? ' ✗' : ''}</em>` : w.fits ? '<em class="yes">in time ✓</em>' : w.fits === null ? '' : `<em class="no">${wish.last ? 'too soon' : 'too late'}</em>`;
       return `<div class="way ${i === chosen ? 'taken' : ''}" data-way="${i}">${icon(w.id)}<b>${name}</b><u>Year <strong>${ROMAN[w.year]}</strong></u><span class="cost"><i>${clock(w.seconds)}</i> · <i class="${w.cold > 80 ? 'dire' : w.cold ? 'cold' : ''}">${w.cold ? `−${w.cold} warmth` : 'no cold'}</i></span><span class="get">${get}</span></div>`;

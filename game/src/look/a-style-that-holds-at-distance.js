@@ -54,11 +54,12 @@ vec3 snowOn(vec3 albedo, vec3 N, float winter, vec3 wp) {
   float drift = textureLod(uGrain, wp.xz * 0.034 + wp.y * 0.021, 0.0).g, lie = smoothstep(0.44, 0.50, N.y + (drift - 0.5) * 0.30);
   return mix(albedo, vec3(0.97, 0.985, 1.0), lie * smoothstep(0.02, 0.10, winter - (1.0 - drift) * 0.8 * (1.0 - winter)));
 }
-/** The last number is for anybody alive: they are mostly seen against the light, so their shaded side stays warm and keeps its own colour. */
+/** The last number is for whatever is alive, and mostly seen against the light: up to a half for folk and beasts, whose shaded side stays warm; one for leaves, which let the light through and only grow deeper. */
 vec3 lightOn(vec3 albedo, vec3 N, vec3 wp, float turn, float kind) {
   vec3 L = normalize(paint(turn, P_SUN)), lit = paint(turn, P_LIT), shade = paint(turn, P_SHADE);
   float nl = dot(N, L), sh = shadowed(wp, N), band = smoothstep(-0.03, 0.09, nl) * sh, high = smoothstep(0.42, 0.56, nl) * sh;
-  vec3 dim = mix(shade * (0.93 + 0.14 * max(0.0, N.y)), lit * vec3(0.80, 0.73, 0.83), smoothstep(0.0, 0.3, kind) * 0.86), light = mix(dim, lit * mix(0.90, 0.95, step(0.01, kind)), band);
+  vec3 dim = mix(shade * (0.93 + 0.14 * max(0.0, N.y)), lit * (kind > 0.5 ? vec3(0.74, 0.77, 0.74) : vec3(0.80, 0.73, 0.83)), smoothstep(0.0, 0.3, kind) * 0.86), light = mix(dim, lit * mix(0.90, 0.95, step(0.01, kind)), band);
+  if (kind > 0.5) albedo = mix(pow(albedo, vec3(1.32)), albedo, band);
   return albedo * mix(light, lit * 1.05, high);
 }
 vec3 lightOn(vec3 albedo, vec3 N, vec3 wp, float turn) { return lightOn(albedo, N, wp, turn, 0.0); }

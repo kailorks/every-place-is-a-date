@@ -27,11 +27,13 @@ void main() {
 const FRAGMENT = /* glsl */`
 ${PAINT_BOX}${LIGHT_BOX}${TWO_PICTURES}
 in vec3 vWorld, vN, vTint, vMine, vCrown; in float vInk, vTurn, vWinter; in float vKind, vLuck; uniform float uEvergreen;
+// No tree turns by halves: each goes over from one month's leaf to the next on a day of its own.
+float ownMonth(float turn, float luck) { float m = turn * 12.0 - 0.5 + (luck - 0.5) * 0.9; return (floor(m) + 0.5 + smoothstep(0.40, 0.60, fract(m))) / 12.0; }
 void main() {
   vec3 N = normalize(vN) * (gl_FrontFacing ? 1.0 : -1.0), col = vTint; float dabs = textureLod(uGrain, vMine.xz * 0.17 + vMine.y * 0.13, 0.0).g, leaves = textureLod(uGrain, vMine.xz * 0.52 + vMine.y * 0.61, 0.0).g; bool leaf = vKind > 3.5 && vKind < 4.5 && uEvergreen < 0.5;
-  if (leaf) { vec3 a = paint(vTurn, P_LEAF), b = paint(vTurn, P_LEAFTOO); col = mix(a, b, smoothstep(0.30, 0.70, vLuck)) * vTint; col = mix(col, b, 0.5 * smoothstep(0.55, 0.60, dabs)); col *= mix(0.88, 1.08, smoothstep(0.44, 0.50, leaves)); N = normalize(N * 0.55 + normalize(vCrown + 1e-3) * 0.75 + (leaves - 0.5) * 0.5); }
+  if (leaf) { float own = ownMonth(vTurn, vLuck); vec3 a = paint(own, P_LEAF), b = paint(own, P_LEAFTOO); col = mix(a, b, smoothstep(0.30, 0.70, fract(vLuck * 7.0))) * vTint; col = mix(col, b, 0.5 * smoothstep(0.55, 0.60, dabs)); col *= mix(0.88, 1.08, smoothstep(0.44, 0.50, leaves)); N = normalize(N * 0.55 + normalize(vCrown + 1e-3) * 0.75 + (leaves - 0.5) * 0.5); }
   else col *= mix(0.90, 1.08, smoothstep(0.46, 0.54, dabs));
-  col = snowOn(col, N, vWinter * (uEvergreen > 0.5 ? 1.0 : 0.95), vWorld); col = lightOn(col, N, vWorld + (leaf ? normalize(paint(vTurn, P_SUN)) * 2.6 : vec3(0.0)), vTurn);
+  col = snowOn(col, N, vWinter * (uEvergreen > 0.5 ? 1.0 : 0.95), vWorld); col = lightOn(col, N, vWorld + (leaf ? normalize(paint(vTurn, P_SUN)) * 2.6 : vec3(0.0)), vTurn, leaf ? 1.0 : 0.0);
   outColour = vec4(farOff(col, vWorld, vTurn), 1.0); shape(vKind > 3.5 && vKind < 4.5 ? vec3(0.0, 1.0, 0.0) : N, vInk);
 }`;
 /** Where the finely drawn trees stand: x, how far out, z. */

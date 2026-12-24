@@ -19,17 +19,31 @@ const HATS = {
   cap: (c, h) => c.ball(0, 0.30, -0.02, 0.20, h, { sy: 0.62, k: 0.03 }), hood: (c, h) => c.ball(0, 0.17, -0.05, 0.235, h, { k: 0.03 }).ball(0, 0.36, -0.13, 0.10, h, { k: 0.08 }), straw: (c, h) => c.ball(0, 0.29, 0, 0.40, h, { sy: 0.10, k: 0.02 }).ball(0, 0.36, 0, 0.19, h, { sy: 0.66, k: 0.05 }), garland: (c, h) => { for (let i = 0; i < 9; i++) c.ball(Math.sin(i * 0.698) * 0.2, 0.31, Math.cos(i * 0.698) * 0.2, 0.062, i % 2 ? h : '#6fae3c', { k: 0.015 }); return c; }, feather: (c, h) => c.ball(0, 0.31, 0, 0.24, h, { sy: 0.36, k: 0.03 }).limb(0.14, 0.34, 0, 0.30, 0.62, -0.18, 0.05, 0.02, '#ffffff', { k: 0.02 }), cook: (c, h) => c.limb(0, 0.28, 0, 0, 0.42, 0, 0.17, 0.18, h, { k: 0.02 }).ball(0, 0.50, 0, 0.23, h, { sy: 0.6, k: 0.05 }), coif: (c, h) => c.ball(0, 0.18, -0.045, 0.225, h, { k: 0.02 }), tonsure: (c, h) => { for (let i = 0; i < 9; i++) c.ball(Math.sin(i * 0.698) * 0.165, 0.24, Math.cos(i * 0.698) * 0.165 - 0.02, 0.062, h, { k: 0.03 }); return c; }, point: (c, h) => c.ball(0, 0.28, 0, 0.36, h, { sy: 0.09, k: 0.02 }).limb(0, 0.32, 0, 0.05, 0.78, -0.08, 0.18, 0.03, h, { k: 0.04 }),
 };
 const bodies = {};
-/** Clay for one person, body and head fired apart so that neither holds up a frame. */
+const HAIR = ['#a8602c', '#5a3322', '#2a1c24', '#d8a24a'], APRONED = { coif: 1, cook: 1 };
+const lot = (id) => [...id].reduce((n, c) => n + c.charCodeAt(0), 0), hairOf = (id) => HAIR[(lot(id) + DRESS[id][5]) % 4], girthOf = (id) => (id === 'bride' ? 1.12 : 0.88 + (lot(id) % 5) * 0.075);
+/** Clay for one person: robe, head and hat are fired apart, so that a face keeps its fine net under the widest brim and nothing holds up a frame. */
 const FIRINGS = {
-  body: ([robe, trim, , , , skin], flesh = SKINS[skin]) => new Clay(0.08).limb(0, 0.14, 0, 0, 0.98, 0, 0.32, 0.17, robe).limb(0.19, 0.94, 0, 0.27, 0.62, 0.14, 0.085, 0.08, robe).limb(0.27, 0.62, 0.14, 0.10, 0.60, 0.30, 0.08, 0.07, robe).limb(-0.19, 0.94, 0, -0.27, 0.62, 0.14, 0.085, 0.08, robe).limb(-0.27, 0.62, 0.14, -0.10, 0.60, 0.30, 0.08, 0.07, robe).ball(0.05, 0.60, 0.34, 0.06, flesh, { k: 0.02 }).ball(-0.05, 0.60, 0.34, 0.06, flesh, { k: 0.02 }).dye(trim, (x, y, z) => y < 0.02 || (y > 0.985 && z > -0.3)).dye('#4a2f24', (x, y, z) => y > 0.60 && y < 0.655 && Math.hypot(x, z) < 0.252).dye(trim, (x, y, z) => z > 0.12 && Math.abs(x) < 0.05 && y < 0.6).fire(40),
-  head: ([, , hat, hatHue, , skin, beard], flesh = SKINS[skin]) => { const c = new Clay(0.05).ball(0, 0.17, 0, 0.19, flesh, { sy: 1.05 }).ball(0, 0.15, 0.19, 0.03, flesh, { k: 0.03 }); HATS[hat](c, hatHue); if (hat === 'coif' || hat === 'hood') c.ball(0, 0.16, 0.09, 0.155, flesh, { k: 0.01 }); if (beard) c.ball(0, 0.03, 0.10, 0.13, beard, { sy: 1.05, sz: 0.75, k: 0.03 }).ball(0, 0.085, 0.185, 0.05, beard, { sx: 1.7, sy: 0.5, k: 0.02 }); return c.stain(0.072, 0.195, 0.18, 0.026, '#2a1c24', { sz: 3 }).stain(-0.072, 0.195, 0.18, 0.026, '#2a1c24', { sz: 3 }).stain(0.115, 0.125, 0.15, 0.036, '#e88a72').stain(-0.115, 0.125, 0.15, 0.036, '#e88a72').fire(46); },
+  body: (id) => {
+    const [robe, trim, hat, , , skin] = DRESS[id], flesh = SKINS[skin], g = girthOf(id), wide = APRONED[hat] ? 0.15 * g : 0.055, c = new Clay(0.08).limb(0, 0.14, 0, 0, 0.98, 0, 0.32 * g, 0.17, robe);
+    for (const q of [1, -1]) c.limb(q * 0.19, 0.93, 0, q * 0.29, 0.66, 0.12, 0.085, 0.09, robe).limb(q * 0.29, 0.66, 0.12, q * 0.13, 0.62, 0.30, 0.09, 0.095, robe).ball(q * 0.065, 0.615, 0.375, 0.066, flesh, { k: 0.02 }).ball(q * 0.13, 0.045, 0.31 * g, 0.095, '#5a3a28', { sy: 0.8, sz: 1.35, k: 0.01 });
+    return c.dye(trim, (x, y, z) => (y < 0.10 && y > 0.045 && Math.hypot(x, z) < 0.345 * g) || (y > 0.985 && z > -0.3)).dye(trim, (x, y, z) => z > 0.10 && Math.abs(x) < wide && y < 0.6 && y > 0.10 && Math.hypot(x, z) < 0.4 * g).dye('#4a2f24', (x, y, z) => y > 0.60 && y < 0.66 && Math.hypot(x, z) < 0.255 * g).dye(trim, (x, y, z) => z > 0.29 && z < 0.335 && y > 0.5 && y < 0.75).fire(48);
+  },
+  head: (id) => {
+    const [, , hat, , , skin, beard] = DRESS[id], flesh = SKINS[skin], hair = beard ?? hairOf(id), wrapped = hat === 'coif' || hat === 'hood', c = new Clay(0.05).ball(0, 0.17, 0, 0.19, flesh, { sy: 1.05 });
+    if (wrapped) c.ball(0, 0.16, 0.09, 0.158, flesh, { k: 0.01 }); else if (hat !== 'tonsure') c.ball(0, 0.185, -0.032, 0.203, hair, { k: 0.01 }); if (hat === 'garland') c.limb(0, 0.12, -0.16, 0, -0.26, -0.24, 0.115, 0.055, hair, { k: 0.05 });
+    c.ball(0, 0.145, 0.205, 0.033, flesh, { k: 0.03 }); if (beard) c.ball(0, 0.03, 0.10, 0.13, beard, { sy: 1.05, sz: 0.75, k: 0.03 }).ball(0, 0.092, 0.195, 0.05, beard, { sx: 1.7, sy: 0.5, k: 0.02 }); else c.stain(0, 0.083, 0.2, 0.03, '#b8433a', { sx: 1.35, sy: 0.42, sz: 3 });
+    for (const q of [1, -1]) c.stain(q * 0.118, 0.115, 0.16, 0.036, '#ee8c74').stain(q * 0.073, 0.198, 0.19, 0.045, '#fffdf6', { sx: 0.82, sy: 1.12, sz: 3 }).stain(q * 0.068, 0.196, 0.19, 0.032, '#2a1c2c', { sx: 0.85, sy: 1.2, sz: 3 }).stain(q * 0.068 + 0.009, 0.212, 0.19, 0.011, '#ffffff', { sz: 3 });
+    return c.fire(52);
+  },
+  hat: (id) => { const c = new Clay(0.05); HATS[DRESS[id][2]](c, DRESS[id][3]); return c.fire(36); },
 };
-const clayFor = (id, only) => { const b = (bodies[id] ??= {}); for (const part of only ? [only] : ['body', 'head']) b[part] ??= FIRINGS[part](DRESS[id]); return b; };
+const PARTS = ['body', 'head', 'hat'];
+const clayFor = (id, only) => { const b = (bodies[id] ??= {}); for (const part of only ? [only] : PARTS) b[part] ??= FIRINGS[part](id); return b; };
 class Person extends Figure {
   constructor(id) {
     super(builtPaint({ snow: 0, alive: 0.3 })); this.size = DRESS[id][4] * 1.18;
     const b = clayFor(id);
-    this.part('body', 'root', [0, 0, 0], b.body).part('head', 'body', [0, 1.06, 0.02], b.head); this.root.scale.setScalar(this.size);
+    this.part('body', 'root', [0, 0, 0], b.body).part('head', 'body', [0, 1.02, 0.02], b.head).part('hat', 'head', [0, 0, 0], b.hat); this.joints.head.scale.setScalar(1.3); this.root.scale.setScalar(this.size);
   }
   idle(t, seed, facing) { this.bend('body', Math.sin(t * 1.4 + seed) * 0.025, 0, Math.sin(t * 0.7 + seed) * 0.03); this.bend('head', Math.sin(t * 0.9 + seed * 2) * 0.06, facing + Math.sin(t * 0.5 + seed) * 0.12, 0); }
 }
@@ -42,7 +56,7 @@ export function gatherFolk(ground, group) {
   return folk;
 }
 /** While the title page is up, models one piece of one person each frame. */
-export function prepareFolk(folk) { for (const f of folk) for (const part of ['body', 'head']) if (!bodies[f.wish.id]?.[part]) { clayFor(f.wish.id, part); return true; } return false; }
+export function prepareFolk(folk) { for (const f of folk) for (const part of PARTS) if (!bodies[f.wish.id]?.[part]) { clayFor(f.wish.id, part); return true; } return false; }
 /** Only people near enough to see are modelled and moved; anybody still waiting for something holds up a sign that says what. */
 export function minglefolk(folk, me, t, journey) {
   let made = 0;
