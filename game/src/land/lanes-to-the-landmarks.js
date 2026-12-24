@@ -6,7 +6,7 @@ export const TOWPATH = 243;
 // [from date, month, to date, month, metres from the middle]
 const LANES = [
   [8, 'Jan', 6, 'Jan', 396], [4, 'Feb', 2, 'Feb', 388], [18, 'Mar', 20, 'Mar', 362], [22, 'Apr', 24, 'Apr', 374], [3, 'May', 1, 'May', 360],
-  [26, 'Jun', 24, 'Jun', 364], [6, 'Jul', 8, 'Jul', 350], [4, 'Aug', 4, 'Aug', 456], [29, 'Sep', 27, 'Sep', 386], [16, 'Oct', 18, 'Oct', 380],
+  [26, 'Jun', 24, 'Jun', 364], [6, 'Jul', 8, 'Jul', 350], [4, 'Aug', 4, 'Aug', 456], [29, 'Sep', 24, 'Sep', 386], [16, 'Oct', 18, 'Oct', 380],
   [13, 'Nov', 11, 'Nov', 378], [18, 'Dec', 20, 'Dec', 384], [12, 'Jan', 13, 'Jan', 246], [12, 'Mar', 11, 'Mar', 244], [28, 'May', 28, 'May', 246], [20, 'Jul', 20, 'Jul', 236],
   [22, 'Aug', 22, 'Aug', 246], [10, 'Oct', 9, 'Oct', 246], [8, 'Dec', 9, 'Dec', 244],
 ];

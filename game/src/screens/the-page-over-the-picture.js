@@ -2,7 +2,7 @@
 import { put, write } from './pen-and-vellum.js';
 import { DatePlate } from './what-day-and-year-it-is.js';
 import { WishCard } from './the-wish-you-are-on.js';
-import { YourCall } from './your-call-three-priced-ways.js';
+import { YourCall, ARRIVED } from './your-call-three-priced-ways.js';
 import { HandsCard } from './what-is-in-your-hands.js';
 import { RideRow } from './six-ways-to-go-row.js';
 import { Words } from './words-people-say.js';
@@ -19,7 +19,7 @@ export class Page {
   openCall(seconds = 7) { this.callOpen = performance.now() + seconds * 1000; }
   dialNow(play) { this.words.tick(); this.head.tick(); if (this.dialWait-- > 0) return; this.dialWait = 3; const c = play.choosing; this.dial?.tell(play.journey, play.land, play.walker, c.ways, c.chosen, c.goal); }
   tell(play) {
-    const j = play.journey, c = play.choosing; this.plate.tell(j); this.wish.tell(j, c.wish, c.goal); this.call.box.classList.toggle('brief', performance.now() > this.callOpen); this.call.tell(c.ways, c.chosen, c.wish ?? {}); this.hands.tell(j, c.wish); this.rides.tell(j, play.walker.ride, (id) => play.saddle.can(id)); this.tally.tell(j);
+    const j = play.journey, c = play.choosing; this.plate.tell(j); this.wish.tell(j, c.wish, c.goal, c.ways?.[c.chosen]?.seconds < ARRIVED); this.call.box.classList.toggle('brief', performance.now() > this.callOpen); this.call.tell(c.ways, c.chosen, c.wish ?? {}); this.hands.tell(j, c.wish); this.rides.tell(j, play.walker.ride, (id) => play.saddle.can(id)); this.tally.tell(j);
     if (performance.now() - this.kept > 8000) this.save(play);
   }
   save(play) { this.kept = performance.now(); if (!play.over && this.keeps) leaveBookmark({ ...play.journey.keep(), learnt: [...play.learnt], met: [...play.journey.met], knowsPin: play.journey.knowsPin }); }

@@ -10,7 +10,7 @@ function build() {
   m.paint('#6b452a', PLANK).pole([0.62, 0.9, 1.3], [0.62, 2.1, 1.45], 0.05); m.paint('#ffc24a', GLOW).at(0.62, 2.1, 1.45, () => m.ball(0.17)); m.pennant(-0.62, 1.9, 1.3, 0.9, 0.42, '#ffd45e', 1.0); return m.finish();
 }
 export class JanuarySledge extends Figure {
-  constructor() { super(builtPaint({ snow: 0 })); this.seat = [0, 1.25, -0.4]; this.knees = 0.75; this.sit = 0.5; this.size = 1.15; this.part('body', 'root', [0, 0, 0], (built ??= build())).part('saddle', 'body', [0, 1.22, -0.45]); this.clock = 0; }
+  constructor() { super(builtPaint({ snow: 0, alive: 0.3 })); this.seat = [0, 1.25, -0.4]; this.knees = 0.75; this.sit = 0.5; this.size = 1.15; this.part('body', 'root', [0, 0, 0], (built ??= build())).part('saddle', 'body', [0, 1.22, -0.45]); this.clock = 0; }
   move(phase, pace, air, dt, turn = 0) { this.clock += dt; this.bend('body', Math.sin(this.clock * 17) * 0.006 * pace, turn * 0.25, 0); }
 }
 export { CLOTH };

@@ -20,7 +20,7 @@ void main() {
 }`;
 const FRAGMENT = /* glsl */`
 ${PAINT_BOX}${LIGHT_BOX}${TWO_PICTURES}
-in vec3 vWorld, vN, vTint, vMine; in float vInk; in float vKind; uniform float uSnow, uGlow;
+in vec3 vWorld, vN, vTint, vMine; in float vInk; in float vKind; uniform float uSnow, uGlow, uAlive;
 float joint(float v, float w) { float d = abs(fract(v) - 0.5) * 2.0, a = fwidth(v) * 2.0; return (1.0 - smoothstep(w, w + a + 0.02, 1.0 - d)) * smoothstep(0.7, 0.2, a); }
 void main() {
   vec3 N = normalize(vN) * (gl_FrontFacing ? 1.0 : -1.0), V = normalize(cameraPosition - vWorld); float turn = turnOf(vWorld.xz), k = vKind;
@@ -39,14 +39,14 @@ void main() {
   else if (k > 3.5 && k < 4.5) { float d = textureLod(uGrain, vMine.xz * 0.11 + vMine.y * 0.09, 0.0).g; col *= mix(0.86, 1.16, smoothstep(0.50, 0.56, d)); }
   else col *= 0.97 + 0.07 * step(0.52, grain);
   col = snowOn(col, N, winterAt(turn, vWorld.xz) * uSnow, vWorld);
-  col = lightOn(col, N, vWorld, turn);
+  col = lightOn(col, N, vWorld, turn, uAlive);
   outColour = vec4(farOff(col, vWorld, turn), 1.0); shape(N, vInk);
 }`;
 const WITH_SNOWY_GOLD = FRAGMENT.replace('float joint(', `vec3 snowGold(vec3 gold, vec3 N, float turn, vec3 wp) { return mix(gold, vec3(0.95, 0.98, 1.0) * paint(turn, P_LIT), winterAt(turn, wp.xz) * uSnow * smoothstep(0.80, 0.90, N.y)); }
 float joint(`);
 let next = 0.2;
 /** Every built thing gets its own ink number, so the pen draws round it. */
-export function builtPaint({ snow = 1, twoSided = false } = {}) {
+export function builtPaint({ snow = 1, twoSided = false, alive = 0 } = {}) {
   next = next > 0.96 ? 0.2 : next + 0.017;
-  return painted({ uniforms: { uInk: { value: next }, uSnow: { value: snow }, uGlow: { value: 1 } }, vertexShader: VERTEX, fragmentShader: WITH_SNOWY_GOLD, side: twoSided ? 2 : 2 });
+  return painted({ uniforms: { uInk: { value: next }, uSnow: { value: snow }, uGlow: { value: 1 }, uAlive: { value: alive } }, vertexShader: VERTEX, fragmentShader: WITH_SNOWY_GOLD, side: twoSided ? 2 : 2 });
 }

@@ -5,7 +5,7 @@ import { builtPaint } from '../look/how-built-things-are-painted.js';
 const WHITE = '#fffdf6', SHADE = '#e3e6f2', BILL = '#f08a2c', DARK = '#2a1c24', GOLD = '#f5c242', geometry = {};
 export class JulySwan extends Figure {
   constructor() {
-    super(builtPaint({ snow: 0 })); this.seat = [0, 1.15, -0.1]; this.knees = 0.9; this.sit = 0.4;
+    super(builtPaint({ snow: 0, alive: 0.3 })); this.seat = [0, 1.15, -0.1]; this.knees = 0.9; this.sit = 0.4;
     geometry.body ??= new Clay(0.3).ball(0, 0.42, -0.1, 0.9, WHITE, { sx: 0.92, sy: 0.66, sz: 1.5 }).ball(0, 0.62, 0.75, 0.55, WHITE, { sy: 0.9 }).limb(0, 0.62, -1.1, 0, 1.0, -1.85, 0.42, 0.12, WHITE).fire(44);
     geometry.wing ??= new Clay(0.12).ball(0, 0, 0, 0.62, WHITE, { sx: 0.34, sy: 0.72, sz: 1.5 }).limb(0, 0.05, -0.5, 0, 0.34, -1.35, 0.26, 0.09, WHITE).limb(0, -0.12, -0.5, 0, 0.06, -1.3, 0.2, 0.08, SHADE).limb(0, -0.24, -0.4, 0, -0.18, -1.1, 0.16, 0.07, SHADE).fire(32);
     geometry.neck1 ??= new Clay(0.1).limb(0, 0, 0, 0, 0.72, 0.30, 0.30, 0.2, WHITE).fire(20); geometry.neck2 ??= new Clay(0.1).limb(0, 0, 0, 0, 0.78, -0.10, 0.2, 0.16, WHITE).dye(GOLD, (x, y) => y > 0.20 && y < 0.34).fire(22);

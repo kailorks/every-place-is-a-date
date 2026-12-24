@@ -32,7 +32,7 @@ function parts() {
 }
 export class GeorgesDragon extends Figure {
   constructor() {
-    super(builtPaint({ snow: 0 })); this.seat = [0, 1.7, 0]; this.sit = 0.8; this.size = 1.5; const g = parts();
+    super(builtPaint({ snow: 0, alive: 0.3 })); this.seat = [0, 1.7, 0]; this.sit = 0.8; this.size = 1.5; const g = parts();
     this.part('body', 'root', [0, 0.6, 0], g.body).part('ridge', 'body', [0, 0, 0], g.crestBody).part('neck', 'body', [0, 0.55, 2.05], g.neck).part('mane', 'neck', [0, 0, 0], g.crestNeck).part('head', 'neck', [0, 0.92, 0.82], g.head).part('tail', 'body', [0, 0.1, -2.4], g.tail).part('spines', 'tail', [0, 0, 0], g.crestTail).part('tip', 'tail', [0, 0, -1.55], g.tip).part('wingL', 'body', [0.62, 0.5, 0.5], g.wl).part('wingR', 'body', [-0.62, 0.5, 0.5], g.wr).part('saddle', 'body', [0, 1.0, 0.25]);
     for (const [n, x, z] of [['a', 0.6, 0.9], ['b', -0.6, 0.9], ['c', 0.62, -1.0], ['d', -0.62, -1.0]]) this.part('leg' + n, 'body', [x, -0.45, z], g.leg); this.clock = 0;
   }

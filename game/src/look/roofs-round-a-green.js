@@ -41,8 +41,8 @@ export function makeVillages(ground, walls) {
       const y = ground.heightAt(p.x, p.z) - y0;
       m.at(x, y, z, () => house(m, w, d, h, ROOF[v.month], WALL[v.month], night, 1.1 + roll() * 0.35), { turn: a + Math.PI }); walls.add(p.x, p.z, Math.max(w, d) * 0.62, y0 + y + h);
     }
-    m.at(0, 0, 0, () => hearth(m, true)); const odd = ODDITY[v.month]; if (odd) m.at(v.month === 6 ? 0 : v.month === 0 ? -11.5 : 11.5, v.month === 6 ? -0.4 : 0, v.month === 6 ? 14 : v.month === 0 ? 2 : -1, () => odd(m), { size: v.month === 6 ? 1.3 : 1.25 });
-    m.paint('#a89c94', STONE).at(-8.5, 0, 5, () => { m.drum(1.3, 1.25, 1.1, 10); m.paint('#2b3f66').drum(1.0, 1.0, 0.05, 10, 1.1); m.paint('#6b452a', PLANK).pole([-1.2, 0, 0], [-1.2, 3, 0], 0.13); m.pole([1.2, 0, 0], [1.2, 3, 0], 0.13); m.paint(ROOF[v.month], TILE).roof(3.4, 2.2, 1.1, 2.9); });
+    m.at(0, 0, 0, () => hearth(m, true)); const odd = ODDITY[v.month]; if (odd) m.at(v.month === 6 ? 0 : v.month === 0 ? -11.5 : 11.5, v.month === 6 ? -0.78 : 0, v.month === 6 ? 14 : v.month === 0 ? 2 : -1, () => odd(m), { size: v.month === 6 ? 1.3 : 1.25 });
+    m.paint('#a89c94', STONE).at(-8.5, 0, 5, () => { m.drum(1.3, 1.25, 1.1, 10); m.paint('#2b3f66').drum(1.0, 1.0, 0.05, 10, 1.1); m.paint('#6b452a', PLANK).pole([-1.2, 0, 0], [-1.2, 3, 0], 0.13); m.pole([1.2, 0, 0], [1.2, 3, 0], 0.13); m.paint(ROOF[v.month], TILE).roof(3.4, 2.2, 1.1, 2.9); }); const well = local(-8.5, 5); walls.add(well.x, well.z, 1.75, y0 + 4.2); walls.add(v.x, v.z, 1.3, y0 + 1.6);
     spot.add(Object.assign(new THREE.Mesh(m.finish(), paint))); spot.children[0].layers.enable(1); group.add(spot);
   }
   return group;

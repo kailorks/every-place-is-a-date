@@ -22,7 +22,7 @@ function parts() {
 }
 export class Tib extends Figure {
   constructor() {
-    super(builtPaint({ snow: 0 })); const p = parts();
+    super(builtPaint({ snow: 0, alive: 0.3 })); const p = parts();
     this.part('hips', 'root', [0, 0.52, 0]).part('body', 'hips', [0, 0.10, 0], p.body).part('cape', 'body', [0, 0.40, 0], p.cape).part('head', 'body', [0, 0.47, 0.01], p.head).part('tail1', 'head', [0, 0.36, -0.28], p.tail1).part('tail2', 'tail1', [0, -0.03, -0.20], p.tail2).part('tail3', 'tail2', [0, -0.02, -0.21], p.tail3).part('bag', 'body', [0.25, -0.06, -0.02], p.bag);
     for (const [s, q] of [['L', 1], ['R', -1]]) this.part('arm' + s, 'body', [q * 0.185, 0.34, 0], p.arm).part('fore' + s, 'arm' + s, [0, -0.20, 0], p.fore).part('leg' + s, 'hips', [q * 0.095, 0, 0], p.leg).part('shin' + s, 'leg' + s, [0, -0.23, 0], p.shin);
     this.part('back', 'body', [0, 0.20, -0.30]); this.wag = [0, 0]; this.age(1);

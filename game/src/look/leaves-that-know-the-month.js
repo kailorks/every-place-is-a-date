@@ -4,7 +4,13 @@ import { painted, PAINT_BOX, LIGHT_BOX, TWO_PICTURES } from './a-style-that-hold
 
 const VERTEX = /* glsl */`
 ${PAINT_BOX}
-in vec3 tint; in float kind; in float luck; uniform vec3 uNear; uniform float uClose; out vec3 vWorld, vN, vTint, vMine, vCrown; out float vInk, vTurn, vWinter; out float vKind, vLuck; uniform float uEvergreen;
+in vec3 tint; in float kind; in float luck; uniform vec3 uNear; uniform float uClose; out vec3 vWorld, vN, vTint, vMine, vCrown; out float vInk, vTurn, vWinter; out float vKind, vLuck; uniform float uEvergreen; uniform vec4 uEye; uniform vec3 uHero;
+/** How much a tree stands between the eye and Tib: its crown is tucked away by that much. Its shadow stays as it was. */
+float inTheWay(vec3 root, float size) {
+  if (uEye.w < 0.5 || projectionMatrix[3][3] > 0.5) return 0.0;
+  vec2 a = uEye.xz, ab = uHero.xz - a; float t = clamp(dot(root.xz - a, ab) / max(1.0, dot(ab, ab)), -0.25, 0.92), line = mix(uEye.y, uHero.y, max(0.0, t)), low = uEvergreen > 0.5 ? 0.2 : 2.2;
+  return smoothstep(5.4, 3.7, distance(root.xz, a + ab * t) / size) * smoothstep(root.y + low * size, root.y + (low + 1.6) * size, line);
+}
 void main() {
   mat4 stand = modelMatrix * instanceMatrix; vec3 root = stand[3].xyz, p = position; vTurn = turnOf(root.xz); vWinter = winterAt(vTurn, root.xz); vKind = kind; vTint = tint; vMine = position + luck * 40.0; vCrown = mat3(stand) * (position - vec3(0.0, uEvergreen > 0.5 ? 0.6 : 6.0, 0.0)); vLuck = luck;
   bool leaf = kind > 3.5 && kind < 4.5;
@@ -13,6 +19,7 @@ void main() {
     p.xz *= full; p.y = mix(3.2, p.y, max(0.0, full)); if (full < 0.03) p = vec3(0.0, 2.0, 0.0);
   }
   if (uClose < 0.5 && distance(root.xz, uNear.xz) < uNear.y) p = vec3(0.0, -60.0, 0.0);
+  if (uClose > 0.5) { float tuck = inTheWay(root, length(stand[0].xyz)); p.xz *= 1.0 - tuck * smoothstep(1.4, 2.6, p.y) * 0.96; p.y = mix(p.y, min(p.y, 2.0 + 0.1 * p.y), tuck); }
   vec4 w = stand * vec4(p, 1.0); float sway = max(0.0, p.y - 1.0) * 0.012 * uWind; w.x += sin(uTime * 1.1 + root.x * 0.31 + p.y * 0.2) * sway; w.z += cos(uTime * 0.9 + root.z * 0.27) * sway;
   vWorld = w.xyz; vN = mat3(stand) * normal; vInk = fract(float(gl_InstanceID) * 0.371 + 0.21) * 0.75 + 0.2; gl_Position = projectionMatrix * viewMatrix * w;
 }`;

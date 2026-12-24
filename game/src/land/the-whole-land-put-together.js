@@ -35,7 +35,7 @@ export class Land {
   gateYear() { const j = this.journey; return Math.min(12, j.day > DAYS_ROUND / 2 ? j.year + 1 : j.year); }
   tick(dt, seconds, walker, eye) {
     shared.uWinter.value.lerp(this.edge, Math.min(1, dt * 1.6)); ringUniforms.uHere.value = this.journey.day / DAYS_ROUND;
-    this.horizon.tick(seconds); this.woods.attend(eye.camera.position); this.feet.set(walker.x, walker.y, walker.z); this.grass.follow(this.feet);
+    this.horizon.tick(seconds); this.woods.attend(eye.camera.position); this.feet.set(walker.x, walker.y, walker.z); shared.uEye.value.set(...eye.camera.position.toArray(), 1); shared.uHero.value.set(walker.x, walker.y + 1.4, walker.z); this.grass.follow(this.feet);
   }
   /** What the walker needs to know about the world this minute. */
   forWalking() {

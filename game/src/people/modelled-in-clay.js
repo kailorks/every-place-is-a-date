@@ -25,7 +25,7 @@ export class Clay {
   /** Wraps the lumps in a net of about `cells` threads along the longest side. */
   fire(threads = 34) {
     const cells = Math.round(threads * FINE);
-    const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const l of this.lumps) if (!l.cut) for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], l.box[i]); hi[i] = Math.max(hi[i], l.box[i + 3]); }
+    const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const l of this.lumps) if (!l.cut) for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], l.box[i] - l.k * 0.25); hi[i] = Math.max(hi[i], l.box[i + 3] + l.k * 0.25); } // pressed lumps swell a little where they join
     const s = Math.max(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2]) / cells, n = [0, 1, 2].map((i) => Math.ceil((hi[i] - lo[i]) / s) + 5), at = (i, a) => lo[a] + (i - 2) * s, W = n[0], WH = n[0] * n[1], f = new Float32Array(WH * n[2]).fill(9); this.press(f, n, lo, s);
     const id = new Int32Array(f.length).fill(-1), pos = [], nor = [], col = [], idx = [];
     for (let k = 0; k < n[2] - 1; k++) for (let j = 0; j < n[1] - 1; j++) for (let i = 0; i < W - 1; i++) {

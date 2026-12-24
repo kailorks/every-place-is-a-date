@@ -8,12 +8,12 @@ import { dateInWords } from '../date/every-place-is-a-date.js';
 
 export class WishCard {
   constructor() { this.box = put('wish-card'); }
-  tell(j, wish, goal) {
+  tell(j, wish, goal, there = false) {
     if (!wish) { write(this.box, '<h3>Every wish answered</h3><p class="step">Walk on to the thirteenth New Year.</p>'); return; }
     const [kind, stage] = wish.want ?? [], held = kind && j.pack.find((t) => t.kind === kind), now = held && j.stage(held), line = kind && LIFELINES[kind];
     const life = line && !line.season ? `<ol class="life">${line.stages.map((s) => `<li class="${s.id === stage ? 'wanted' : ''} ${now?.id === s.id ? 'now' : ''}">${pic(`${kind}.${s.id}`, s.title)}</li>`).join('')}</ol>` : line ? `<ol class="life"><li class="wanted ${held ? 'now' : ''}">${pic(`${kind}.${stage}`)}</li></ol>` : '';
     const limit = wish.years ? `, by Year ${ROMAN[wish.years[1]]}` : '', count = wish.times ? ` (${countOf(j, wish)} of ${wish.times})` : '', days = held && daysToStage(kind, held.born, j.moment, stage);
-    const step = !kind ? `${wish.act} ${wish.ages ? 'at each age' : 'in another year'}${count}` : !held ? `First: ${goal?.source?.verb.toLowerCase() ?? ''}, ${dateInWords(goal?.day ?? 0)}` : goal?.stable ? `First: climb on the ${goal.stable.ride.name}, ${dateInWords(goal.day)}` : now.id === stage ? `Take it to ${dateInWords(goal?.day ?? 0)}${limit}${count}` : days > 0 ? `${Math.ceil(days)} more days and it is ${article(titleOf(kind, stage))}` : days < 0 ? `${Math.ceil(-days)} days too old. Go back` : `Keep it cold as far as ${dateInWords(goal?.day ?? 0)}${limit}`;
-    write(this.box, `<h3>${wish.title ?? `${wish.who} wants ${article(titleOf(kind, stage))}`}</h3>${life}<p class="step">${step}</p>`);
+    const step = !kind ? `${wish.act} ${wish.ages ? 'at each age' : 'in another year'}${count}` : !held ? `First: ${goal?.source?.verb.toLowerCase() ?? ''}, ${dateInWords(goal?.day ?? 0)}` : goal?.stable ? `First: climb on the ${goal.stable.ride.name}, ${dateInWords(goal.day)}` : now.id === stage && there ? 'The right age, in good time' : now.id === stage ? `Take it to ${dateInWords(goal?.day ?? 0)}${limit}${count}` : days > 0 ? `${Math.ceil(days)} more days and it is ${article(titleOf(kind, stage))}` : days < 0 ? `${Math.ceil(-days)} days too old. Go back` : `Keep it cold as far as ${dateInWords(goal?.day ?? 0)}${limit}`;
+    write(this.box, `<h3>${wish.title ?? `${wish.who} wants ${article(titleOf(kind, stage))}`}</h3>${life}<p class="step ${held && now.id === stage ? 'right' : ''}">${step}</p>`);
   }
 }

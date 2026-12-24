@@ -9,6 +9,7 @@ export const shared = {
   uPaint: { value: monthPaints() }, uGrain: { value: painterGrain() }, uTime: { value: 0 },
   uWinter: { value: new THREE.Vector2(0.92, 0.12) }, // turn where winter starts, turn where it ends
   uShadow: { value: null }, uShadowMatrix: { value: new THREE.Matrix4() }, uShadowOn: { value: 0 }, uWind: { value: 1 },
+  uEye: { value: new THREE.Vector4(0, 0, 0, 0) }, uHero: { value: new THREE.Vector3() }, // where you look from, and who must never be hidden
 };
 export const PAINT_BOX = /* glsl */`
 precision highp float; precision highp sampler2D;
@@ -53,12 +54,14 @@ vec3 snowOn(vec3 albedo, vec3 N, float winter, vec3 wp) {
   float drift = textureLod(uGrain, wp.xz * 0.034 + wp.y * 0.021, 0.0).g, lie = smoothstep(0.44, 0.50, N.y + (drift - 0.5) * 0.30);
   return mix(albedo, vec3(0.97, 0.985, 1.0), lie * smoothstep(0.02, 0.10, winter - (1.0 - drift) * 0.8 * (1.0 - winter)));
 }
-vec3 lightOn(vec3 albedo, vec3 N, vec3 wp, float turn) {
+/** The last number lifts the shaded side a little: used for anybody alive, who is mostly seen against the light. */
+vec3 lightOn(vec3 albedo, vec3 N, vec3 wp, float turn, float kind) {
   vec3 L = normalize(paint(turn, P_SUN)), lit = paint(turn, P_LIT), shade = paint(turn, P_SHADE);
   float nl = dot(N, L), sh = shadowed(wp, N), band = smoothstep(-0.03, 0.09, nl) * sh, high = smoothstep(0.42, 0.56, nl) * sh;
-  vec3 light = mix(shade * (0.93 + 0.14 * max(0.0, N.y)), lit * 0.90, band);
+  vec3 light = mix(mix(shade * (0.93 + 0.14 * max(0.0, N.y)), lit, kind), lit * 0.90, band);
   return albedo * mix(light, lit * 1.05, high);
 }
+vec3 lightOn(vec3 albedo, vec3 N, vec3 wp, float turn) { return lightOn(albedo, N, wp, turn, 0.0); }
 vec3 goldLeaf(vec3 N, vec3 V, vec3 wp, float turn) {
   vec3 R = reflect(-V, N), L = normalize(paint(turn, P_SUN));
   float beaten = textureLod(uGrain, wp.xy * 0.13 + wp.z * 0.13, 0.0).g - 0.5, t = R.y * 0.5 + 0.5 + beaten * 0.28;

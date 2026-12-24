@@ -21,7 +21,7 @@ function parts() {
 }
 export class MarchHare extends Figure {
   constructor() {
-    super(builtPaint({ snow: 0 })); const p = parts(); this.seat = [0, 1.72, -0.28];
+    super(builtPaint({ snow: 0, alive: 0.3 })); const p = parts(); this.seat = [0, 1.72, -0.28];
     this.part('body', 'root', [0, 1.25, 0]).part('chest', 'body', [0, 0.05, 0.38], p.chest).part('rump', 'body', [0, 0.03, -0.46], p.rump).part('tail', 'rump', [0, 0.18, -0.56], p.tail).part('neck', 'chest', [0, 0.20, 0.36], p.neck).part('head', 'neck', [0, 0.50, 0.24], p.head).part('saddle', 'chest', [0, 0.47, -0.42]);
     for (const [s, q] of [['L', 1], ['R', -1]]) this.part('ear' + s, 'head', [q * 0.115, 0.31, -0.06], p.ear).part('thigh' + s, 'rump', [q * 0.33, -0.04, -0.02], p.thigh).part('shank' + s, 'thigh' + s, [0, -0.44, 0.18], p.shank).part('foot' + s, 'shank' + s, [0, -0.38, -0.25], p.foot).part('fore' + s, 'chest', [q * 0.25, -0.20, 0.24], p.fore).part('shin' + s, 'fore' + s, [0, -0.38, 0], p.shin);
     this.clock = 0;

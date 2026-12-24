@@ -39,10 +39,10 @@ export class Play {
     this.saddle.tick(dt, Math.hypot(push.x, push.z)); if (this.saddle.changed) { this.sound?.mount(this.saddle.changed); this.saddle.changed = null; }
     this.turnCalendar(was); if (playing) this.weather(dt);
     this.tall += (j.age.scale - this.tall) * Math.min(1, dt * 2.5); this.company.pose(w, dt, this.tall); eye.follow(w, dt, this.land.ground, spying, this.land.walls); this.land.tick(dt, this.seconds, w, eye); minglefolk(this.folk, w, this.seconds, j); this.waiting.tick(dt, this.seconds, w, j); this.luggage.tick(dt, j, Math.min(1, w.speed / 17));
-    if (playing) { const seen = this.noticing.tick(dt, eye, spying, this.land, j); if (seen?.fresh) this.noticed(seen); this.page.spyglass.tell(spying, seen); const here = this.reach.look(); this.within = here; this.words.offer(here ? here.html : ''); }
-    if ((this.think -= dt) <= 0) this.ponder(); this.arrows.lay(playing ? this.choosing.ways?.[this.choosing.chosen] : null, w, this.seconds); this.page.dialNow(this);
+    if (playing) { const seen = this.noticing.tick(dt, eye, spying, this.land, j); if (seen?.fresh) this.noticed(seen); this.page.spyglass.tell(spying, seen); const here = this.reach.look(); this.within = here; this.words.offer(here ? here.html : '', here && eye.sees(here.over)); }
+    if ((this.think -= dt) <= 0) this.ponder(); const way = this.choosing.ways?.[this.choosing.chosen]; this.arrows.lay(playing && way?.seconds > 4 ? way : null, w, this.seconds); this.page.dialNow(this);
   }
-  ponder() { this.think = 0.3; this.land.dress(); this.choosing.work(this.walker); for (const l of this.page.lessons) if (!this.learnt.has(l.id) && l.when(this)) { this.learnt.add(l.id); this.page.head.say(l.line); break; } this.page.tell(this); }
+  ponder() { this.think = 0.3; this.land.dress(); this.choosing.work(this.walker); if (!this.page.head.busy) for (const l of this.page.lessons) if (!this.learnt.has(l.id) && l.when(this)) { this.learnt.add(l.id); this.page.head.say(l.line); break; } this.page.tell(this); }
   keys(pressed) {
     for (const k of pressed) {
       if (k === 'act') this.within?.act(); else if (k === 'way') { this.choosing.next(); this.page.openCall(); this.sound?.tap(); this.think = 0; } else if (k === 'wish') { this.choosing.nextWish(); this.page.openCall(); this.sound?.tap(); this.think = 0; }
