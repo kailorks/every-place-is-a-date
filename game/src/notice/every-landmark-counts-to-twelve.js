@@ -14,7 +14,7 @@ const TELLS = {
   egg: ({ year }) => (year < 7 ? `hatches in ${years(7 - year)}` : year === 7 ? 'hatched this year' : `a dragon, ${years(year - 7)} old`),
   maypole: ({ year }) => of(year, 'ribbons wound'),
   ring: ({ year }) => of(LAST_YEAR + 1 - year, 'stones stand'),
-  windmill: ({ year, iced }) => (iced ? 'ice in the cellar: safe' : year < 6 ? `burns in ${years(6 - year)}` : 'burned in Year VI'),
+  windmill: ({ year, iced }) => (iced ? 'ice in the cellar: safe' : year < 6 ? `burns in ${years(6 - year)}` : year === 6 ? 'on fire!' : 'burned down'),
   arches: (state) => of(archesBuilt(state), 'arches built'),
   castle: ({ year }) => of(year, 'roofs of gold'),
   oak: ({ planted, year }) => (!planted ? 'only a stump, so far' : year < 2 ? 'planted this year' : `${years(year - 1)} old`),

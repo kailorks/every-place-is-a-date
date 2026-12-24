@@ -4,6 +4,7 @@ import { roadPlace, roadHeading } from '../land/where-the-road-runs.js';
 import { momentOf } from '../date/walk-round-and-a-year-goes-by.js';
 import { alreadyRisen } from '../feel/the-eye-that-sees-the-whole-year.js';
 import { SIGHTS } from '../notice/fifty-two-sights.js';
+import { landmarkNamed } from '../landmarks/landmarks-that-pull-you-forward.js';
 import { SCENES } from './what-each-picture-shows.js';
 
 /** `beside: [who, along the year, towards the lake]` stands Tib near somebody, face to face. */
@@ -28,6 +29,6 @@ export async function pose(name, more, { play, page, book, ending, show, draw })
     const at = path.shift(); if (at) { [w.x, w.z, w.heading] = at; w.phase += (s.speed ?? 0) * dt * 0.6; w.lean = ((s.bend ?? 0) / (steps * 0.05)) * Math.min(1, (s.speed ?? 0) / 12); }
     const f = w.foot(w.x, w.z); w.on = f.on; w.y = s.up ? above : f.on === 'water' ? f.level : f.h; w.air = s.up ? 1 : s.air ?? 0; w.lieOfTheLand(); return 0;
   };
-  if (s.pick !== undefined) play.choosing.picked = s.pick; page.openCall(s.call === false ? 0 : 999); for (let i = 0; i < steps; i++) { play.eye.still = -1; play.tick(0.05, null, true); } if (s.eye) { Object.assign(play.eye, s.eye); for (let i = 0; i < 30; i++) { play.eye.still = -1; play.tick(0.05, null, true); } } play.think = 0; if (s.geese) putGeese(play, s.geese); else play.geese.hide(); page.outcome.hide(); ending.box.classList.add('away'); if (s.give) { play.within?.act(); for (let i = 0; i < 40; i++) { play.eye.still = -1; play.tick(0.05, null, true); } } // the same as the E key
+  if (s.pick !== undefined) play.choosing.picked = s.pick; page.openCall(s.call === false ? 0 : 999); for (let i = 0; i < steps; i++) { play.eye.still = -1; play.tick(0.05, null, true); } if (s.eye) { Object.assign(play.eye, s.eye); for (let i = 0; i < 30; i++) { play.eye.still = -1; play.tick(0.05, null, true); } } play.think = 0; if (s.geese) putGeese(play, s.geese); else play.geese.hide(); dispatchEvent(new KeyboardEvent(s.spy ? 'keydown' : 'keyup', { code: 'KeyV' })); if (s.spy) { const l = landmarkNamed(s.spy); for (let i = 0; i < 50; i++) { play.eye.aimAt(l, play.land.horizon.footOf(l.id), play.land.horizon.topOf(l.id) - play.land.horizon.footOf(l.id)); play.eye.still = 9; if (i < 3) play.eye.yaw = play.eye.aim.yaw; draw(0.05); } } page.outcome.hide(); ending.box.classList.add('away'); if (s.give) { play.within?.act(); for (let i = 0; i < 40; i++) { play.eye.still = -1; play.tick(0.05, null, true); } } // the same as the E key
   document.querySelector('.news').replaceChildren(); page.head.box.classList.remove('away'); if (s.head) page.head.say(s.head, 999); else page.head.box.classList.add('away'); if (s.show) show(s.show); if (s.show === 'book') { book.wait = 0; } if (s.show === 'ending') { alreadyRisen(); ending.view = s.view; page.ending(play); } if (s.say) page.words.say(...s.say); document.body.classList.add('posed'); document.body.classList.toggle('bare', !!s.bare); draw(0.016); draw(0.016); w.step = real; page.lessons = lessons; await new Promise((r) => setTimeout(r, 700)); draw(0.016);
 }

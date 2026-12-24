@@ -19,6 +19,12 @@ export class Journey {
   get day() { return this.calendar.day; }
   get moment() { return this.calendar.moment; }
   get age() { return ageIn(this.year); }
+  /** The more of the land you have noticed, the quicker you go over it: half a hundredth for every sight. */
+  get surer() { return 1 + this.sights.size * 0.005; }
+  /** Every small wish answered is a friend by a fire, and winter bites that much less. */
+  get snugger() { return 1 - SMALL_WISHES.filter((w) => this.done[w.id] !== undefined).length * 0.015; }
+  get pace() { return this.age.pace * this.surer; }
+  get chill() { return this.age.chill * this.snugger; }
   /** The years in which each finished Labour was finished. */
   get labourYears() { return LABOURS.filter((l) => this.done[l.id]).map((l) => this.done[l.id]); }
   winterIn(year) { return winterIn(year, this.labourYears); }

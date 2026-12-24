@@ -26,7 +26,7 @@ export class Choosing {
     if (this.holds(wish)) { const f = this.folk.find((p) => p.wish === wish); return { x: f.x, z: f.z, day: dayAt(f.x, f.z), person: f }; }
     const near = SOURCES.filter((s) => s.kind === wish.want[0]).sort((a, b) => Math.hypot(a.x - me.x, a.z - me.z) - Math.hypot(b.x - me.x, b.z - me.z))[0]; return { x: near.x, z: near.z, day: near.day, source: near };
   }
-  world() { const j = this.journey; return { rides: j.rides, winterIn: (y) => j.winterIn(y), archesIn: (y) => (shapeInYear('arches', y, j).taught ? y : Math.min(y, 5)), drained: j.done.nov !== undefined, chill: j.age.chill }; }
+  world() { const j = this.journey; return { rides: j.rides, winterIn: (y) => j.winterIn(y), archesIn: (y) => (shapeInYear('arches', y, j).taught ? y : Math.min(y, 5)), drained: j.done.nov !== undefined, chill: j.chill, pace: j.surer }; }
   /** Would arriving in this year count, for someone who wants a deed done in different years or at different ages? */
   fresh(wish, year) { const t = this.journey.tally[wish.id] ?? []; return !wish.times || !t.includes(wish.ages ? ageIn(year).id : year); }
   work(me) {
@@ -42,7 +42,7 @@ export class Choosing {
     const fit = (v) => (v.open ? (v.fits ? 0 : 1e4) + v.seconds + (v.cold > 90 ? 400 : 0) : 1e9); let at = this.ways.findIndex((v) => v.id === this.picked && v.open);
     if (at < 0) at = this.ways.reduce((b, v, i) => (fit(v) < fit(this.ways[b]) ? i : b), 0); this.chosen = at; return this.ways;
   }
-  lapPrice(year, w) { const winter = w.winterIn(year), metres = 2105, cold = (metres * winter.days) / DAYS_ROUND, speed = w.rides.has('hare') ? 16 : 7.2, snow = w.rides.has('sledge') ? 20 : w.rides.has('hare') ? 14.5 : 6.4; return { seconds: Math.round((metres - cold) / speed + cold / snow), cold: Math.round((cold / snow) * COLD_A_SECOND * w.chill) }; }
+  lapPrice(year, w) { const winter = w.winterIn(year), metres = 2105, cold = (metres * winter.days) / DAYS_ROUND, speed = w.rides.has('hare') ? 16 : 7.2, snow = w.rides.has('sledge') ? 20 : w.rides.has('hare') ? 14.5 : 6.4; return { seconds: Math.round(((metres - cold) / speed + cold / snow) / w.pace), cold: Math.round((cold / snow / w.pace) * COLD_A_SECOND * w.chill) }; }
   next() { if (!this.ways) return; for (let i = 1; i <= 3; i++) { const k = (this.chosen + i) % 3; if (this.ways[k].open) { this.pick(k); return; } } }
   pick(i) { if (!this.ways?.[i]?.open) return; this.chosen = i; this.picked = this.ways[i].id; }
   /** Follow another wish; the old choice of way goes with the old wish. */

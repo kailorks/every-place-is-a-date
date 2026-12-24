@@ -6,6 +6,8 @@ import { Eye } from '../feel/a-camera-that-frames-the-distance.js';
 import { Walker } from '../feel/movement-that-has-weight.js';
 import { Choosing } from './which-way-round-will-you-go.js';
 import { Noticing } from '../notice/what-the-far-shore-shows-you.js';
+import { SIGHTS } from '../notice/fifty-two-sights.js';
+import { eitherWay } from '../notice/two-years-in-one-look.js';
 import { WildGeese } from '../notice/wild-geese-always-fly-to-spring.js';
 import { HorizonNames } from '../screens/names-over-the-horizon.js';
 import { Gifts } from '../people/what-you-gave-goes-on-ageing.js';
@@ -43,7 +45,7 @@ export class Play {
     this.saddle.tick(dt, Math.hypot(push.x, push.z)); if (this.saddle.changed) { this.sound?.mount(this.saddle.changed); this.saddle.changed = null; }
     this.turnCalendar(was); if (playing) this.weather(dt);
     this.tall += (j.age.scale - this.tall) * Math.min(1, dt * 2.5); this.company.pose(w, dt, this.tall); eye.room = this.page.asking && w.ride === 'dragon' ? 1 : 0; eye.raise = this.page.outcome.until ? 1 : 0; eye.follow(w, dt, this.land.ground, spying, this.land.walls); this.land.tick(dt, this.seconds, w, eye); this.tracks.tick(dt, w); this.underTheGeese(dt); minglefolk(this.folk, w, this.seconds, j); this.gifts.tick(dt, w, j); this.waiting.tick(dt, this.seconds, w, j); this.luggage.tick(dt, j, Math.min(1, w.speed / 17));
-    if (playing) { const seen = this.noticing.tick(dt, eye, spying, this.land, j); if (seen?.fresh) this.noticed(seen); this.page.spyglass.tell(spying, seen); const here = this.reach.look(); this.within = here; this.words.offer(here ? here.html : '', here && eye.sees(here.over)); }
+    if (playing) { const seen = this.noticing.tick(dt, eye, spying, this.land, j); if (seen?.fresh) this.noticed(seen); const l = spying && seen?.landmark, two = l && l.id !== 'hare' ? eitherWay(l, j) : null; this.land.horizon.peek(two ? l.id : '', two?.map((t) => t.state)); this.company.group.visible = eye.spy < 0.6; eye.aimAt(l || null, l ? this.land.horizon.footOf(l.id) : 0, l ? this.land.horizon.topOf(l.id) - this.land.horizon.footOf(l.id) : 0); this.page.spyglass.tell(spying, seen, two); const here = this.reach.look(); this.within = here; this.words.offer(here ? here.html : '', here && eye.sees(here.over)); }
     if ((this.think -= dt) <= 0) this.ponder(); const way = this.choosing.ways?.[this.choosing.chosen]; this.arrows.lay(playing && way?.seconds > 4 ? way : null, w, this.seconds); this.page.dialNow(this); this.names.tick(this, this.page.flag, this.page.plate.share);
   }
   /** The wild geese go by. They are heard first, and whoever keeps under them has the wind behind. */
@@ -88,6 +90,6 @@ export class Play {
     if (j.following === w.id) this.choosing.nextWish(0); this.land.dress(); this.think = 0; this.page.save(this);
   }
   newMount(id) { this.journey.rides.add(id); if (!this.saddle.choose(id)) this.saddle.dry = RIDES[id].water ? this.saddle.dry : id; this.words.tellNews(RIDES[id].name, 'gold'); this.words.tellNews(RIDES[id].say, 'small'); this.sound?.wish(); this.think = 0; this.page.save(this); }
-  noticed(s) { this.words.tellNews(`${s.landmark.name}, Year ${ROMAN[s.year]}`, 'gold'); this.words.tellNews(s.sight.line, 'small'); this.sound?.notice(); this.think = 0; }
+  noticed(s) { this.words.tellNews(`${s.landmark.name}, Year ${ROMAN[s.year]}`, 'gold'); this.words.tellNews(s.sight.line, 'small'); this.words.tellNews(`Sight ${this.journey.sights.size} of ${SIGHTS.length}: you know the land better, +${((this.journey.surer - 1) * 100).toFixed(1)}% speed`, 'small'); this.sound?.notice(); this.think = 0; }
 }
 export { daysBetween };

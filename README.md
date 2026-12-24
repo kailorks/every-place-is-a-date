@@ -12,7 +12,9 @@ You are Tib, born on St Tib's Eve. In Year I you are eight. In Year XII you are 
 
 ![20 July, Year V, from the hill above the mill: the whole lake, with autumn on the left, winter on the far shore and spring on the right. Every landmark has its name over it and tells its year. The Candle Keeper wants fresh beeswax and yours is 75 days too old. Three ways to her: on, and it is older still; back or over the lake, and it is a new cake of beeswax](screenshots/1-walk-round-the-lake.jpg)
 
-![11 May of the same year. The fat goose is a gosling again, and it is at the May Bride's feet](screenshots/2-a-gosling-again-by-may.jpg)
+![26 January, Year VI, on the ice, looking over at July through the spyglass. The lens is split: on the left the mill as you would find it by walking back, whole; on the right as you would find it by walking on, in flames](screenshots/2-one-look-two-years.jpg)
+
+![The book: the land in the middle and a ring round it for each of the twelve years, white where winter is, a gold star for every Labour done](screenshots/3-the-book-of-twelve-years.jpg)
 
 ![The thirteenth New Year, from the dragon's back, with all twelve months below](screenshots/4-fly-out-by-the-last-gate.jpg)
 
@@ -31,7 +33,7 @@ node serve.ts      # then open http://localhost:8365 in desktop Chrome
 | Q | choose between the three ways round |
 | R | follow another wish |
 | 1 to 6 | on foot, hare, snail, swan, sledge, dragon |
-| V, held | spyglass |
+| V, held | spyglass: a landmark in two years at once |
 | X | put a thing down |
 | M | the book: the map with a ring for every year |
 | P, N | pause, sound |
@@ -42,7 +44,9 @@ node serve.ts      # then open http://localhost:8365 in desktop Chrome
 - **What you carry ages as you walk.** An egg is a gosling after 34 days, a fat goose after 122, an old gander after two years and a grey quill after seven. The May Bride wants the gosling. The Lord's Bailiff wants the goose. Fourteen kinds of thing have a life like this.
 - **You can always see where you are going.** A flag flies over the place, even on the far shore, and gold arrows lie along the way you chose.
 - **The far shore is half a year away.** Stand in September and look over the water at March. What you see there is this year's March, so the horizon is a calendar. Every landmark on it has its name over it and tells you its year: six of twelve windows lit, eight stones standing, a candle burned down to 80 m.
+- **One look, two years.** Hold V and rest your eye on a landmark. The lens splits down the middle: left is how you would find it by walking back, right is by walking on. In January of Year VI the mill over the water stands on the left and burns on the right, and there is still ice about.
 - **Winter grows.** It is three months long in Year I and gets sixteen days longer every year. Each of the twelve Labours of the Months holds it back again from the year you did it. Cross the last New Year and you see how it came out: there are four endings.
+- **Everything you do counts for something.** A Labour holds winter back sixteen days a year. A small wish answered is a friend by a fire, and winter bites a little less. A sight noticed (a star by a landmark's name says there is one) means you know the land better, and you go half a hundredth faster. The card on the right reckons with all of it.
 - **Look up.** Now and then a skein of wild geese comes up from behind you. Whichever way they fly is the short way round to spring, and as long as you keep under them you go a quarter faster on their wind.
 - **Deeds stay done in later years.** Plant the King Oak in Year I and it is a sapling in Year III and a king in Year XII. Walk back and it is an acorn. Take ice to the windmill before Year VI or it burns. What you gave somebody stays beside them and goes on ageing: the Bride's gosling is an old gander two years on.
 
@@ -82,6 +86,7 @@ Plain ES modules, no build step, no network. three.js draws; everything else is 
 node proof/every-wish-can-be-answered.mjs       # plays the rules alone: all 36 wishes can be met
 node proof/ride-each-way-and-time-it.mjs        # rides the real land: every way arrives, near the time on its card
 node proof/wild-geese-go-the-short-way.mjs      # follows 219 skeins home to March
+node proof/one-look-two-years.mjs               # the spyglass tells the truth about both ways round
 node tools/give-everyone-what-they-asked-for.mjs    # the real game and the real E key, all 36 people, then the ending
 node tools/follow-the-arrows-with-real-keys.mjs 75 sep   # follows the gold arrows with real keys only
 node tools/is-anybody-standing-in-a-wall.mjs    # drops a line on every person, thing and mount in three different years

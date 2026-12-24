@@ -6,6 +6,9 @@ ${PAINT_BOX}
 in vec3 tint; in float kind;
 out vec3 vWorld, vN, vTint, vMine; out float vInk; out float vKind;
 uniform float uInk;
+#ifdef HALF
+out vec2 vAcross;
+#endif
 void main() {
   vec3 p = position; vKind = kind; vTint = tint; vMine = p;
   mat4 stand = modelMatrix;
@@ -17,12 +20,21 @@ void main() {
   vec4 w = stand * vec4(p, 1.0);
   if (kind > 2.5 && kind < 3.5) { float reach = length(p.xz) * 0.3 + 1.0; w.xyz += vec3(0.10, 0.05, 0.12) * uWind * sin(uTime * 3.1 + p.x * 0.9 + p.y * 0.35 + w.x) * min(1.6, reach * 0.35); }
   vWorld = w.xyz; vN = mat3(stand) * normal; gl_Position = projectionMatrix * viewMatrix * w;
+#ifdef HALF
+  vAcross = gl_Position.xw;
+#endif
 }`;
 const FRAGMENT = /* glsl */`
 ${PAINT_BOX}${LIGHT_BOX}${TWO_PICTURES}
 in vec3 vWorld, vN, vTint, vMine; in float vInk; in float vKind; uniform float uSnow, uGlow, uAlive;
+#ifdef HALF
+in vec2 vAcross;
+#endif
 float joint(float v, float w) { float d = abs(fract(v) - 0.5) * 2.0, a = fwidth(v) * 2.0; return (1.0 - smoothstep(w, w + a + 0.02, 1.0 - d)) * smoothstep(0.7, 0.2, a); }
 void main() {
+#ifdef HALF
+  if (vAcross.x / vAcross.y * HALF < 0.0) discard; // one side of the spyglass each
+#endif
   vec3 N = normalize(vN) * (gl_FrontFacing ? 1.0 : -1.0), V = normalize(cameraPosition - vWorld); float turn = turnOf(vWorld.xz), k = vKind;
   vec3 col = vTint; float grain = textureLod(uGrain, vMine.xy * 0.045 + vMine.z * 0.061, 0.0).g;
   if (k > 1.5 && k < 2.5) { col *= 0.92 + 0.12 * sin(uTime * 2.3 + vMine.x * 3.0 + vMine.y * 1.7) * uGlow; outColour = vec4(col, 1.0); shape(N, vInk); return; }
@@ -45,8 +57,8 @@ void main() {
 const WITH_SNOWY_GOLD = FRAGMENT.replace('float joint(', `vec3 snowGold(vec3 gold, vec3 N, float turn, vec3 wp) { return mix(gold, vec3(0.95, 0.98, 1.0) * paint(turn, P_LIT), winterAt(turn, wp.xz) * uSnow * smoothstep(0.80, 0.90, N.y)); }
 float joint(`);
 let next = 0.2;
-/** Every built thing gets its own ink number, so the pen draws round it. */
-export function builtPaint({ snow = 1, twoSided = false, alive = 0 } = {}) {
+/** Every built thing gets its own ink number, so the pen draws round it. `half` paints only what falls on the left (-1) or the right (1) of the picture. */
+export function builtPaint({ snow = 1, twoSided = false, alive = 0, half = 0 } = {}) {
   next = next > 0.96 ? 0.2 : next + 0.017;
-  return painted({ uniforms: { uInk: { value: next }, uSnow: { value: snow }, uGlow: { value: 1 }, uAlive: { value: alive } }, vertexShader: VERTEX, fragmentShader: WITH_SNOWY_GOLD, side: twoSided ? 2 : 2 });
+  return painted({ uniforms: { uInk: { value: next }, uSnow: { value: snow }, uGlow: { value: 1 }, uAlive: { value: alive } }, vertexShader: VERTEX, fragmentShader: WITH_SNOWY_GOLD, side: twoSided ? 2 : 2, ...(half ? { defines: { HALF: half.toFixed(1) } } : {}) });
 }

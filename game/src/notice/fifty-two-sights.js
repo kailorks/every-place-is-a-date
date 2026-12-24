@@ -17,6 +17,8 @@ const OF = {
   ship: ['A ship on a hill, frozen in one Yule night.', 'She is higher than last time. The ice is pushing.', 'She could sail over the hall from up there.', 'Nearly among the stars.'],
 };
 export const SIGHTS = Object.entries(OF).flatMap(([id, lines]) => lines.map((line, i) => ({ id: `${id}-${i}`, landmark: id, years: [i * 3 + 1, i * 3 + 3], line })));
+/** What there is to notice about a landmark in that year. */
+export const lineFor = (id, year) => SIGHTS.find((x) => x.landmark === id && year >= x.years[0] && year <= x.years[1])?.line ?? '';
 /** The sight a landmark offers in a year, if you have not noticed it yet. */
 export const sightAt = (id, year, seen) => { const s = SIGHTS.find((x) => x.landmark === id && year >= x.years[0] && year <= x.years[1]); return s && !seen.has(s.id) ? s : null; };
 export { landmarkNamed };

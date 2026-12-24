@@ -42,6 +42,6 @@ export class Land {
   }
   /** What the walker needs to know about the world this minute. */
   forWalking() {
-    const j = this.journey, winter = j.winter, land = this; return { winter, arches: shapeInYear('arches', j.year, j), drained: j.done.nov !== undefined && j.done.nov <= j.year, pace: j.age.pace, jump: j.age.jump, whiteAt: (x, z) => isWinter(dayAt(x, z), winter), wallsNear: (x, z) => land.walls.near(x, z) };
+    const j = this.journey, winter = j.winter, land = this; return { winter, arches: shapeInYear('arches', j.year, j), drained: j.done.nov !== undefined && j.done.nov <= j.year, pace: j.pace, jump: j.age.jump, whiteAt: (x, z) => isWinter(dayAt(x, z), winter), wallsNear: (x, z) => land.walls.near(x, z) };
   }
 }

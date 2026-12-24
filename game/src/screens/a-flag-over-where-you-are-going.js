@@ -16,10 +16,10 @@ export class Flag {
     const great = far > FAR && (goal.gate ? landmarkNamed('gate') : goal.person && !wish.small && landmarkNamed(wish.at)), a = this.at; // from the other shore it is planted on top of the landmark itself
     if (great) { a.x = great.x; a.z = great.z; a.y = horizon.topOf(great.id); foot = eye.sees(a); a.y += CLEAR; top = foot && eye.sees(a); }
     else if (far > NEAR) { a.x = goal.x; a.z = goal.z; a.y = Math.max(0, ground.heightAt(goal.x, goal.z)) + 1; foot = eye.sees(a); a.y += TOP + far * TALLER; top = foot && eye.sees(a); }
-    const seen = top && foot && top[0] > 0.02 && top[0] < 0.98 && top[1] > 0.06 && top[1] < 0.9; this.box.classList.toggle('away', !seen); this.on = seen && great ? great.id : null; this.rect = seen ? [top[0] - 0.095, top[1] - 0.085, top[0] + 0.095, top[1] + 0.005] : null; if (!seen) return;
+    const seen = top && foot && top[0] > 0.02 && top[0] < 0.98 && top[1] > 0.06 && top[1] < 0.9; this.box.classList.toggle('away', !seen); this.on = seen && great ? great.id : null; this.rect = seen ? [top[0] - 0.11, top[1] - 0.085, top[0] + 0.11, top[1] + 0.005] : null; if (!seen) return;
     const s = this.box.style; s.left = `${(top[0] * 100).toFixed(2)}%`; s.top = `${(top[1] * 100).toFixed(2)}%`; s.setProperty('--pole', `${Math.max(0, (foot[1] - top[1]) * 100).toFixed(2)}vh`);
-    const what = goal.source ? found(goal.source, goal.day) : goal.stable || goal.gate ? '' : pic((wish.want ?? DEEDS[wish.id]).join('.')), who = goal.source ? goal.source.what : goal.stable ? goal.stable.ride.name : goal.gate ? 'out of Year XII' : wish.who.replace(/^The /, 'the ');
-    write(this.box, `${what}<span><b>${dateInWords(goal.day)}</b><small>${who}</small></span>`);
+    const what = goal.source ? found(goal.source, goal.day) : goal.stable || goal.gate ? '' : pic((wish.want ?? DEEDS[wish.id] ?? []).join('.')), who = goal.source ? goal.source.what : goal.stable ? goal.stable.ride.name : goal.gate ? 'out of Year XII' : wish.who.replace(/^The /, 'the ');
+    write(this.box, `${what}<span><b>${dateInWords(goal.day)}</b><small>${who}, ${Math.round(far / 10) * 10} m</small></span>`);
   }
 }
 /** A picture of the thing at the age it has where it is found. */

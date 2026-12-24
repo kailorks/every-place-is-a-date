@@ -9,7 +9,7 @@ export class HandsCard {
   tell(j) {
     write(this.box, Array.from({ length: HANDS }, (_, i) => {
       const t = j.pack[i]; if (!t) return '<div class="slot empty"></div>'; const l = LIFELINES[t.kind], s = j.stage(t); if (!s) return '<div class="slot empty"></div>'; const k = l.stages.findIndex((x) => x.id === s.id), next = l.stages[k + 1], age = j.moment - t.born;
-      const then = l.thaws ? (j.inWinter ? 'frozen hard' : `melts in ${Math.ceil(t.left)} s`) : l.season ? '' : next ? `${next.id} in ${Math.ceil(next.from - age)} d` : 'can’t get older';
+      const then = l.thaws ? (j.inWinter ? 'frozen hard' : `melts in ${Math.ceil(t.left)} s`) : l.season ? '' : next ? `${next.title.replace(/, lit$/, '')} in ${Math.ceil(next.from - age)} days` : 'as old as it gets';
       return `<div class="slot ${l.thaws && !j.inWinter ? 'wet' : ''}">${pic(`${t.kind}.${s.id}`, s.title)}<b>${s.title.replace(/, lit$/, '')}</b><span>${then}</span></div>`;
     }).join(''));
   }
