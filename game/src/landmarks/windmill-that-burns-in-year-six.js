@@ -26,7 +26,7 @@ export const windmill = {
     m.paint('#5b3a22').pole([0, 43.4, 4], [0, 43.4, 13], 1.1, 0.9, 8);
   },
   moving(m, state) { // the sails, or the smoke
-    if (burning(state)) { for (let i = 0; i < 9; i++) m.paint(i % 2 ? '#4a3f52' : '#5c5064', PLAIN).at(3 + i * i * 0.42, 66 + i * 6.2, -3 - i, () => m.ball(5.2 + i * 1.15, { rings: 7, sides: 11 })); return { at: [0, 0, 0], spin: 0 }; }
+    if (burning(state)) { for (let i = 0; i < 10; i++) m.paint(i % 2 ? '#4a3f52' : '#5c5064', PLAIN).at(5 + i * 5.4, 62 + i * 3.6 + Math.sin(i * 1.9) * 1.6, -3 - i, () => m.ball(5 + i * 0.95, { rings: 7, sides: 11 })); return { at: [0, 0, 0], spin: 0 }; }
     if (!stands(state)) return null;
     m.paint('#ffd45e', GOLD).ball(1.7, { sz: 0.8 });
     for (let k = 0; k < 4; k++) m.at(0, 0, 0, () => { m.paint('#6b4427', PLANK).box(0.9, 31, 0.8); m.paint(k % 2 ? '#d8432f' : '#fff4dd', CLOTH).at(3, 5, 0, () => m.box(5.2, 25, 0.25)); m.paint('#6b4427'); for (let i = 0; i <= 6; i++) m.at(3, 5 + i * 4.16, 0.25, () => m.box(5.6, 0.32, 0.3)); m.at(5.6, 5, 0.25, () => m.box(0.32, 25, 0.3)); }, { lean: (k * Math.PI) / 2 });
