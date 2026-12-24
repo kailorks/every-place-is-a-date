@@ -23,6 +23,7 @@ export class Sound {
   }
   feet(w, gone) { if (!this.box || !this.on) return; this.stepped = (this.stepped ?? 0) + gone; const long = w.ride === 'foot' ? 2.0 : w.ride === 'hare' ? 4.3 : w.ride === 'sledge' ? 1e9 : 3; if (this.stepped > long && w.air <= 0) { this.stepped = 0; this.box.step(w.on, w.ride); } }
   land(v) { this.box?.thud(Math.min(1, v / 18)); } leap() { this.box?.swoop(1); } tap() { this.box?.tap(this.box.ctx.currentTime, 0.12); } mount() { this.box?.tap(this.box.ctx.currentTime, 0.08); }
+  honk(near) { if (this.on) this.box?.honk(0.05 * near, 0.92 + ((this.step * 0.37) % 1) * 0.16); }
   page() { this.box?.rustle(0.10); } pick() { this.run([4, 7], 0.08); } ripen(way) { this.run(way < 0 ? [6, 4, 2] : [2, 4, 6], 0.09); } wish() { this.run([0, 2, 4, 7], 0.09); } notice() { this.run([7, 9], 0.10); }
   labour() { this.run([0, 2, 4, 7, 9, 11, 14], 0.11); this.toll(3); } newYear(way, year) { this.toll(Math.min(4, 1 + (year >> 2)), way); }
   run(degrees, gap) { const b = this.box; if (!b) return; const s = SCALES[4]; degrees.forEach((d, i) => b.bell(s.root * 2 ** ((s.steps[d % 7] + 12 * (Math.floor(d / 7) + 1)) / 12), b.ctx.currentTime + i * gap, 0.07)); }

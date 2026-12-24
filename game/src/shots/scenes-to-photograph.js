@@ -1,5 +1,5 @@
 // Puts the running game into a state worth a picture. Everything in the picture is drawn by the game from that state.
-import { dayNamed } from '../date/every-place-is-a-date.js';
+import { dayNamed, dayAt } from '../date/every-place-is-a-date.js';
 import { roadPlace, roadHeading } from '../land/where-the-road-runs.js';
 import { momentOf } from '../date/walk-round-and-a-year-goes-by.js';
 import { alreadyRisen } from '../feel/the-eye-that-sees-the-whole-year.js';
@@ -11,6 +11,8 @@ function standBeside(play, w, [who, along, lakeward]) {
   const f = play.folk.find((x) => x.wish.id === who), c = Math.cos(f.turn), s = Math.sin(f.turn), x = f.x + along * c + lakeward * s, z = f.z - along * s + lakeward * c;
   w.put(x, z, Math.atan2(f.x - x, z - f.z));
 }
+/** The wild geese, by where they are to be seen: across, down, and how many metres off. */
+function putGeese(play, [across, down, far]) { const c = play.eye.camera, p = c.position.clone().set(across * 2 - 1, 1 - down * 2, 0.5).unproject(c).sub(c.position).normalize().multiplyScalar(far).add(c.position); play.geese.stage(dayAt(p.x, p.z), Math.hypot(p.x, p.z), p.y); }
 /** The last three seconds of the ride, ending where the picture is taken, so that the tracks behind are the ones really made. */
 function rideIn(w, { speed = 0, bend = 0 }, steps) {
   const path = []; let { x, z, heading: h } = w; for (let i = 0; i < steps; i++) { path.unshift([x, z, h]); x -= Math.sin(h) * speed * 0.05; z += Math.cos(h) * speed * 0.05; h -= bend / steps; } return path;
@@ -26,6 +28,6 @@ export async function pose(name, more, { play, page, book, ending, show, draw })
     const at = path.shift(); if (at) { [w.x, w.z, w.heading] = at; w.phase += (s.speed ?? 0) * dt * 0.6; w.lean = ((s.bend ?? 0) / (steps * 0.05)) * Math.min(1, (s.speed ?? 0) / 12); }
     const f = w.foot(w.x, w.z); w.on = f.on; w.y = s.up ? above : f.on === 'water' ? f.level : f.h; w.air = s.up ? 1 : s.air ?? 0; w.lieOfTheLand(); return 0;
   };
-  if (s.pick !== undefined) play.choosing.picked = s.pick; page.openCall(s.call === false ? 0 : 999); for (let i = 0; i < steps; i++) { play.eye.still = -1; play.tick(0.05, null, true); } if (s.eye) { Object.assign(play.eye, s.eye); for (let i = 0; i < 30; i++) { play.eye.still = -1; play.tick(0.05, null, true); } } play.think = 0;
+  if (s.pick !== undefined) play.choosing.picked = s.pick; page.openCall(s.call === false ? 0 : 999); for (let i = 0; i < steps; i++) { play.eye.still = -1; play.tick(0.05, null, true); } if (s.eye) { Object.assign(play.eye, s.eye); for (let i = 0; i < 30; i++) { play.eye.still = -1; play.tick(0.05, null, true); } } play.think = 0; if (s.geese) putGeese(play, s.geese); else play.geese.hide();
   document.querySelector('.news').replaceChildren(); page.head.box.classList.remove('away'); if (s.head) page.head.say(s.head, 999); else page.head.box.classList.add('away'); if (s.show) show(s.show); if (s.show === 'book') { book.wait = 0; } if (s.show === 'ending') { alreadyRisen(); ending.view = s.view; page.ending(play); } if (s.say) page.words.say(...s.say); document.body.classList.add('posed'); document.body.classList.toggle('bare', !!s.bare); draw(0.016); draw(0.016); w.step = real; page.lessons = lessons; await new Promise((r) => setTimeout(r, 700)); draw(0.016);
 }

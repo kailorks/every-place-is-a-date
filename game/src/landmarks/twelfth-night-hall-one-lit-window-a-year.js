@@ -2,6 +2,7 @@
 import { STONE, TILE, GLOW, GOLD, PLANK } from './the-mason.js';
 
 export const hall = {
+  smoke: [[-14, 61.5, -4], [14, 61.5, -4]],
   build(m, { year }) {
     m.paint('#8f97b8', STONE).box(68, 5, 34, { top: 0.96 });
     m.paint('#e4dfd2', STONE).box(54, 25, 24, { y: 4 });

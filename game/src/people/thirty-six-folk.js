@@ -4,7 +4,7 @@ import { builtPaint } from '../look/how-built-things-are-painted.js';
 import { makeSign } from './a-sign-over-each-head.js';
 import { LABOURS } from '../wishes/twelve-labours-one-for-each-month.js';
 import { SMALL_WISHES } from '../wishes/twenty-four-small-wishes.js';
-import { villageNamed } from '../land/twelve-villages.js';
+import { villageNamed, onGreen } from '../land/twelve-villages.js';
 import { landmarkNamed, fromLandmark } from '../landmarks/landmarks-that-pull-you-forward.js';
 import { roadPlace } from '../land/where-the-road-runs.js';
 import { dayNamed } from '../date/every-place-is-a-date.js';
@@ -51,7 +51,7 @@ class Person extends Figure {
 export function gatherFolk(ground, group) {
   const folk = [];
   for (const w of LABOURS) { let p, turn; if (w.at === 'arches') { p = roadPlace(dayNamed(1, 'Aug') + 0.5); const k = 1 + 4 / Math.hypot(p.x, p.z); p = { x: p.x * k, z: p.z * k }; turn = landmarkNamed('arches').turn; } else { const l = landmarkNamed(w.at); p = fromLandmark(l, ...STAND[w.at]); turn = l.turn; } folk.push({ wish: w, ...p, turn }); }
-  const seen = {}; for (const w of SMALL_WISHES) { const v = villageNamed(w.at), n = (seen[w.at] = (seen[w.at] ?? 0) + 1), [x, z] = n === 1 ? [-4.5, 7] : [5, 5.5]; folk.push({ wish: w, x: v.x + x * Math.cos(v.turn) + z * Math.sin(v.turn), z: v.z - x * Math.sin(v.turn) + z * Math.cos(v.turn), turn: v.turn }); }
+  const seen = {}; for (const w of SMALL_WISHES) { const v = villageNamed(w.at), n = (seen[w.at] = (seen[w.at] ?? 0) + 1), [x, z] = n === 1 ? v.spots.first : v.spots.second; folk.push({ wish: w, ...onGreen(v, x, z), turn: v.turn }); }
   folk.forEach((f, i) => { f.y = ground.heightAt(f.x, f.z); f.seed = i * 1.7; f.stand = () => { if (f.figure) return f.figure; f.figure = new Person(f.wish.id); f.figure.root.position.set(f.x, f.y, f.z); f.figure.root.rotation.y = f.turn; group.add(f.figure.root); return f.figure; }; });
   return folk;
 }

@@ -14,6 +14,7 @@ export const LESSONS = [
   { id: 'hatch', when: (p) => p.journey.pack.some((t) => t.kind === 'goose' && p.journey.stage(t).id === 'gosling'), line: 'What you carry grows older as you walk' },
   { id: 'back', when: (p) => p.journey.pack.some((t) => t.kind === 'goose' && p.journey.stage(t).id === 'goose'), line: 'Walk back and it is a gosling again' },
   { id: 'far', when: (p) => p.journey.day > 95 && p.journey.metres > 300, line: 'The far shore is half a year away' },
+  { id: 'geese', when: (p) => p.geese.far(p.walker) < 60 && p.journey.metres > 120, line: 'Wild geese go the short way to spring' },
   { id: 'cold', when: (p) => p.journey.inWinter && p.journey.metres > 50, line: 'Winter takes your warmth. Find a fire' },
   { id: 'year', when: (p) => p.journey.year > 1, line: 'You crossed New Year: it is next year' },
   { id: 'longer', when: (p) => p.journey.year > 2, line: 'Winter grows. Each Labour holds it back' },

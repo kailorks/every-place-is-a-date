@@ -28,6 +28,8 @@ export class Horizon {
   }
   /** How high a landmark reaches this year, in metres above the lake. */
   topOf(id) { return this.stands.find((s) => s.l.id === id)?.top ?? 0; }
+  /** The tops of the great chimneys, as [x, y, z, how big]. */
+  chimneys() { return this.stands.flatMap(({ by, spot }) => { spot.updateMatrixWorld(); return (by.smoke ?? []).map((c) => [...new THREE.Vector3(...c).applyMatrix4(spot.matrixWorld).toArray(), 4.2]); }); }
   stand(geometry, paint) { const m = new THREE.Mesh(geometry, paint); m.layers.enable(1); return m; }
   tick(seconds) { for (const s of this.stands) if (s.mover) s.mover.mesh.rotation.z = seconds * s.mover.how.spin; }
 }
