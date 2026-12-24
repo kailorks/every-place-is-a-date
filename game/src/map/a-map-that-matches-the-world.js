@@ -1,11 +1,11 @@
 // The dial: the land from above, drawn from the same heights and paints as the land itself. You are the hand of the clock.
 import { DAYS_ROUND, MONTHS, angleOfDay, dayAt } from '../date/every-place-is-a-date.js';
 import { ROMAN } from '../date/walk-round-and-a-year-goes-by.js';
-import { paintOn } from '../look/twelve-months-of-paint.js';
-import { fieldAt } from '../look/the-map-painted-on-the-ground.js';
+import { GREAT } from '../landmarks/landmarks-that-pull-you-forward.js';
 import { roadRadius } from '../land/where-the-road-runs.js';
 import { VILLAGES } from '../land/twelve-villages.js';
-import { GREAT } from '../landmarks/landmarks-that-pull-you-forward.js';
+import { fieldAt } from '../look/the-map-painted-on-the-ground.js';
+import { paintOn } from '../look/twelve-months-of-paint.js';
 import { put } from '../screens/pen-and-vellum.js';
 
 export const REACH = 585; // metres from the middle to the edge of the drawn land

@@ -1,11 +1,11 @@
 // The question the whole game asks. Three times a second it works out what each way round would cost and what you would arrive with.
+import { threeWays } from '../route/three-ways-to-any-date.js';
+import { priceOf, COLD_A_SECOND } from '../route/what-each-way-costs.js';
+import { handsOnArrival, answers } from '../route/what-will-be-in-your-hands-on-arrival.js';
 import { DAYS_ROUND, dayAt } from '../date/every-place-is-a-date.js';
 import { ageIn } from '../date/how-old-you-are-this-year.js';
 import { LAST_YEAR } from '../date/walk-round-and-a-year-goes-by.js';
 import { roadPlace } from '../land/where-the-road-runs.js';
-import { threeWays } from '../route/three-ways-to-any-date.js';
-import { priceOf, COLD_A_SECOND } from '../route/what-each-way-costs.js';
-import { handsOnArrival, answers } from '../route/what-will-be-in-your-hands-on-arrival.js';
 import { ALL_WISHES } from '../keep/the-journey-so-far.js';
 import { SOURCES } from '../wishes/where-things-are-found.js';
 import { STABLES } from '../rides/where-each-mount-waits.js';
@@ -13,10 +13,11 @@ import { shapeInYear } from '../landmarks/what-your-deeds-changed.js';
 
 /** When every wish is answered there is one thing left to do. */
 const LAST = { id: 'gate', last: true, who: 'The New Year Gate', title: 'Out of Year XII' }, EVE = 364.6;
-const LAPS = ['', ', once round', ', twice round', ', three times round', ', four times round', ', five times round', ', six times round', ', seven times round', ', eight times round'];
 export class Choosing {
   constructor(journey, folk) { this.journey = journey; this.folk = folk; this.picked = null; this.ways = null; this.chosen = 0; }
-  get wish() { return ALL_WISHES.find((w) => w.id === this.journey.following && !this.journey.done[w.id]) ?? LAST; }
+  /** Everything still wanted that you have heard of: all the Labours, and the small wishes of people you have met. */
+  get open() { const { done, met } = this.journey; return ALL_WISHES.filter((w) => !done[w.id] && (!w.small || met?.has(w.id))); }
+  get wish() { const { following, done } = this.journey; return ALL_WISHES.find((w) => w.id === following && !done[w.id]) ?? this.open[0] ?? LAST; }
   holds(wish) { return !wish.want || this.journey.pack.some((t) => t.kind === wish.want[0]); }
   /** The person, or first the place where the thing they want is found. */
   goalOf(wish, me) {
@@ -37,6 +38,7 @@ export class Choosing {
         const year = way.year + s * laps; if (year < 1 || year > 12) continue; const round = way.id === 'lake' ? { seconds: j.rides.has('swan') ? 9 : 31, cold: 4 } : this.lapPrice(year, w); const v = judge({ ...first, year, open: true, moment: way.moment + s * laps * DAYS_ROUND, seconds: first.seconds + round.seconds * laps, cold: first.cold + round.cold * laps, laps: s * laps }); if (v.fits) return v; }
       return first;
     });
+    const kept = this.ways.find((v) => v.id === this.picked); if (kept && this.left < 40 && Math.abs(kept.days) > 320) this.picked = null; this.left = kept ? Math.abs(kept.days) : DAYS_ROUND; // ridden past the place: a short step back, not once more round
     const fit = (v) => (v.open ? (v.fits ? 0 : 1e4) + v.seconds + (v.cold > 90 ? 400 : 0) : 1e9); let at = this.ways.findIndex((v) => v.id === this.picked && v.open);
     if (at < 0) at = this.ways.reduce((b, v, i) => (fit(v) < fit(this.ways[b]) ? i : b), 0); this.chosen = at; return this.ways;
   }
@@ -45,6 +47,6 @@ export class Choosing {
   pick(i) { if (!this.ways?.[i]?.open) return; this.chosen = i; this.picked = this.ways[i].id; }
   /** Follow another wish; the old choice of way goes with the old wish. */
   follow(id) { this.journey.following = id; this.picked = null; }
-  nextWish(step = 1) { const open = ALL_WISHES.filter((w) => !this.journey.done[w.id] && (!w.small || this.journey.met?.has(w.id))), i = open.findIndex((w) => w.id === this.journey.following); if (open.length) this.follow(open[(i + step + open.length) % open.length].id); }
+  /** The next wish in the book, or first the one that wants what you have just taken up. */
+  nextWish(step = 1) { const w = this.waiting; this.waiting = null; if (step && w && !this.journey.done[w] && w !== this.journey.following) { this.follow(w); return; } const open = this.open, i = open.findIndex((w) => w.id === this.journey.following); if (open.length) this.follow(open[(i + step + open.length) % open.length].id); }
 }
-export { LAPS };

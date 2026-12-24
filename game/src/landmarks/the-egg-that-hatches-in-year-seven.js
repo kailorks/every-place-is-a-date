@@ -26,7 +26,6 @@ const dragon = (m, s) => { // looks over the lake, tail round the nest
   }, { size: s });
 };
 export const egg = {
-  id: 'egg', name: 'St George’s Egg', on: [23, 'Apr'], out: 398, tells: 'It hatches in Year VII.', solid: [[0, 0, 19]],
   build(m, { year, warmed = false }) {
     const roll = dice(23), hatch = 7;
     for (let i = 0; i < 110; i++) { const a = roll() * 6.283, r = 18 + roll() * 6.5, y = 0.6 + roll() * 6.5, b = a + 0.35 + roll() * 0.5; m.paint(['#a9793f', '#c89a55', '#8a5c33', '#d9b56c'][i & 3]).pole([Math.sin(a) * r, y, Math.cos(a) * r], [Math.sin(b) * (r + 1 - roll() * 4), y + roll() * 3 - 1, Math.cos(b) * (r + 1 - roll() * 4)], 0.75, 0.4, 5); }

@@ -2,7 +2,6 @@
 import { STONE, TILE, GLOW, GOLD, PLANK } from './the-mason.js';
 
 export const hall = {
-  id: 'hall', name: 'Twelfth Night Hall', on: [6, 'Jan'], out: 418, tells: 'One more window is lit every year.', solid: [[0, 0, 15], [-17, 0, 12], [17, 0, 12], [-31, 2, 8], [31, 2, 8]],
   build(m, { year }) {
     m.paint('#8f97b8', STONE).box(68, 5, 34, { top: 0.96 });
     m.paint('#e4dfd2', STONE).box(54, 25, 24, { y: 4 });

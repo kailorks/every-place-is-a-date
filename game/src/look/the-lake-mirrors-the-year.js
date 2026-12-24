@@ -13,8 +13,9 @@ vec3 lake(vec3 P, vec3 ray, float deepness, float far) {
   float turn = turnOf(P.xz), r = length(P.xz), winter = winterAt(turn, P.xz);
   vec3 lit = paint(turn, P_LIT), shallow = paint(turn, P_SHALLOW), deep = paint(turn, P_DEEP), D = normalize(ray);
   float middle = smoothstep(120.0, 24.0, r); deep = mix(deep, vec3(0.12, 0.36, 0.66), middle);
-  float calm = clamp(log2(far / 26.0), 0.0, 5.0); // ripples too small to see from here are smoothed away, not left to sparkle
-  vec4 n1 = textureLod(uGrain, P.xz * 0.017 + uTime * vec2(0.0035, 0.002), max(0.0, calm - 1.0)), n2 = textureLod(uGrain, P.xz * vec2(0.055, 0.043) - uTime * vec2(0.004, 0.006), calm);
+  // seen this low, a pixel is a few centimetres wide and some metres long: the ripples inside it are averaged, not left to sparkle
+  vec2 away = normalize(D.xz) * far * 0.0014 * min(28.0, 1.0 / max(0.02, abs(D.y))), aside = normalize(vec2(-D.z, D.x)) * far * 0.0014;
+  vec4 n1 = textureGrad(uGrain, P.xz * 0.017 + uTime * vec2(0.0035, 0.002), aside * 0.017, away * 0.017), n2 = textureGrad(uGrain, P.xz * vec2(0.055, 0.043) - uTime * vec2(0.004, 0.006), aside * vec2(0.055, 0.043), away * vec2(0.055, 0.043));
   vec2 slope = (n1.rg + n2.gr - 1.0) * mix(0.16, 0.05, smoothstep(40.0, 300.0, far));
   vec3 N = normalize(vec3(slope.x, 1.0, slope.y)), R = reflect(D, N); R.y = abs(R.y) + 0.004;
   float graze = pow(1.0 - max(0.0, dot(-D, vec3(0.0, 1.0, 0.0))), 2.6);

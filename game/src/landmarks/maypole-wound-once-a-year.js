@@ -3,7 +3,6 @@ import { GOLD, CLOTH, LEAF, PLANK } from './the-mason.js';
 
 const RIBBONS = ['#e23b3b', '#f6c23c', '#3f86d8', '#f28ab4', '#4cae57', '#8a5cc0', '#f58b34', '#36b3ae', '#d94f86', '#ffe27a', '#5a74d6', '#ffffff'];
 export const maypole = {
-  id: 'maypole', name: 'The Great Maypole', on: [1, 'May'], out: 384, tells: 'One more ribbon is wound down it every year.', solid: [[0, 0, 3]],
   build(m, { year }) {
     const H = 86, R = 23;
     m.paint('#caa06a', PLANK).turned([[4.6, 0], [4.8, 1.6], [2.6, 2.4], [2.2, H]], 14, { flat: false });

@@ -4,7 +4,6 @@ import { dice } from '../land/noise-that-never-changes.js';
 
 export const kingOakSize = (year) => 0.10 + Math.pow(Math.max(0, year) / 12, 0.8) * 0.98;
 export const kingOak = {
-  id: 'oak', name: 'The King Oak', on: [18, 'Oct'], out: 394, tells: 'It is as old as the year is.', solid: [[0, 0, 6]],
   build(m, { year, planted = true }) {
     if (!planted) { m.paint('#8a6a4a', PLANK).drum(5, 4.4, 4, 12); m.paint('#d9b98a').drum(4.3, 4.3, 0.3, 12, 4); return; }
     const roll = dice(18), s = kingOakSize(year), golds = ['#f0a02c', '#e2792a', '#f6c23c', '#cf5a2a', '#f3b23a'];

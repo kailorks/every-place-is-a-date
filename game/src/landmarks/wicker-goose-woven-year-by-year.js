@@ -3,7 +3,6 @@ import { PLANK, GOLD, GLOW, CLOTH } from './the-mason.js';
 
 const BODY = [[0, 9], [9.5, 13], [13.6, 18], [14.4, 23], [13, 28], [9.4, 32], [6, 35]];
 export const goose = {
-  id: 'goose', name: 'The Martinmas Goose', on: [11, 'Nov'], out: 392, tells: 'It is woven one hoop higher every year.', solid: [[0, 0, 11]],
   build(m, { year }) {
     const wicker = ['#c98f4c', '#b27638', '#dcab62'], done = 9 + (year / 12) * 58;
     m.paint('#6b452a', PLANK); for (const q of [-1, 1]) { m.pole([q * 5.5, 0, 0], [q * 5, 12, 0], 1.5, 1.2, 8); m.paint('#d9702c'); m.at(q * 5.5, 0, 2, () => { for (const a of [-0.5, 0, 0.5]) m.pole([0, 0.8, 0], [Math.sin(a) * 7, 0.4, Math.cos(a) * 7], 0.9, 0.4, 5); }); m.paint('#6b452a', PLANK); }

@@ -2,7 +2,6 @@
 import { STONE, GOLD, PLAIN, PLANK } from './the-mason.js';
 
 export const pin = {
-  id: 'pin', name: 'The Pin', on: [1, 'Jan'], out: 0, tells: 'Walk round it and a year goes by in ten paces.', solid: [[0, 0, 4.6]],
   build(m) {
     m.paint('#d9cfb8', STONE).drum(12.5, 12, 1.1, 24); m.drum(9.4, 9, 1.0, 24, 1.1); m.paint('#efe6cf', STONE).turned([[5.2, 2.1], [4.4, 7], [2.7, 9]], 12);
     m.paint('#fbf5e4', PLAIN).turned([[2.5, 9], [1.3, 74]], 12); m.paint('#ffd45e', GOLD).turned([[3.2, 8.6], [3.4, 9.8], [2.6, 10.6]], 12); m.turned([[1.7, 73], [2.1, 74.4], [1.5, 75.6], [0.8, 77]], 12);

@@ -14,8 +14,8 @@ export async function openBrowser({ width = 1280, height = 800, seconds = 100, h
   const over = setTimeout(() => { console.error(`browser stopped after ${seconds} s`); child.kill(); }, seconds * 1000);
   const note = join(den, 'DevToolsActivePort');
   for (let i = 0; i < 150 && !existsSync(note); i++) await nap(100);
-  const port = readFileSync(note, 'utf8').split('\n')[0], pages = await (await fetch(`http://127.0.0.1:${port}/json`)).json();
-  const wire = new WebSocket(pages.find((p) => p.type === 'page').webSocketDebuggerUrl), waiting = new Map(), log = []; let id = 0;
+  const port = readFileSync(note, 'utf8').split('\n')[0], pages = await (await fetch(`http://127.0.0.1:${port}/json`, { signal: AbortSignal.timeout(15000) })).json();
+  const wire = new WebSocket(pages.find((p) => p.type === 'page').webSocketDebuggerUrl), waiting = new Map(), log = []; let id = 0, gone = false;
   await new Promise((ok, no) => { wire.onopen = ok; wire.onerror = no; });
   wire.onmessage = ({ data }) => {
     const m = JSON.parse(data);
@@ -24,12 +24,12 @@ export async function openBrowser({ width = 1280, height = 800, seconds = 100, h
     else if (m.method === 'Runtime.consoleAPICalled') log.push(`${m.params.type}: ${m.params.args.map((a) => a.value ?? a.description ?? '').join(' ')}`);
     else if (m.method === 'Log.entryAdded') log.push(`${m.params.entry.level}: ${m.params.entry.text} ${m.params.entry.url ?? ''}`);
   };
-  wire.onclose = () => { for (const w of waiting.values()) w.no(new Error('the browser went away')); waiting.clear(); };
-  const ask = (method, params = {}) => new Promise((ok, no) => { waiting.set(++id, { ok, no }); wire.send(JSON.stringify({ id, method, params })); });
+  wire.onclose = () => { gone = true; for (const w of waiting.values()) w.no(new Error('the browser went away')); waiting.clear(); };
+  const ask = (method, params = {}) => new Promise((ok, no) => { if (gone) { no(new Error('the browser went away')); return; } waiting.set(++id, { ok, no }); wire.send(JSON.stringify({ id, method, params })); });
   await Promise.all([ask('Page.enable'), ask('Runtime.enable'), ask('Log.enable')]);
   await ask('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
   const run = async (line) => { const r = await ask('Runtime.evaluate', { expression: line, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text); return r.result.value; };
-  const until = async (line, limit = 60) => { for (const end = Date.now() + limit * 1000; Date.now() < end; await nap(120)) { if (await run(line).catch(() => false)) return true; const broken = log.find((l) => l.startsWith('! ')); if (broken) throw new Error(`the page stopped: ${broken}`); } throw new Error(`waited ${limit} s for ${line}\n${log.slice(-8).join('\n')}`); };
+  const until = async (line, limit = 60) => { for (const end = Date.now() + limit * 1000; Date.now() < end; await nap(120)) { if (await run(line).catch(() => false)) return true; if (gone) throw new Error('the browser went away'); const broken = log.find((l) => l.startsWith('! ')); if (broken) throw new Error(`the page stopped: ${broken}`); } throw new Error(`waited ${limit} s for ${line}\n${log.slice(-8).join('\n')}`); };
   return {
     log, run, until, nap, ask,
     go: (url) => ask('Page.navigate', { url }),

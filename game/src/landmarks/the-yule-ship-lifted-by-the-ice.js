@@ -4,7 +4,6 @@ import { dice } from '../land/noise-that-never-changes.js';
 
 export const shipLift = (year) => 5 + year * 3.3;
 export const ship = {
-  id: 'ship', name: 'The Yule Ship', on: [20, 'Dec'], out: 398, tells: 'The ice lifts her higher every year.', solid: [[0, 0, 15]],
   build(m, { year }) {
     const roll = dice(20), up = shipLift(year);
     for (let i = 0; i < 26; i++) { const a = roll() * 6.283, r = Math.sqrt(roll()) * 15, h = (up + 5) * (1.0 - (r / 15) * 0.55) * (0.75 + roll() * 0.35); m.paint(['#bfe0ff', '#9cc8f5', '#e6f5ff', '#7fb1ea'][i & 3]).at(Math.sin(a) * r * 1.5, -2, Math.cos(a) * r * 0.8, () => m.turned([[4.6 + roll() * 3, 0], [3.4 + roll() * 2, h * 0.7], [0.4, h + 2]], 5), { lean: (roll() - 0.5) * 0.25, tip: (roll() - 0.5) * 0.25 }); }

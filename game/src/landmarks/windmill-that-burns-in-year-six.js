@@ -3,7 +3,6 @@ import { STONE, PLANK, TILE, GOLD, CLOTH, PLAIN } from './the-mason.js';
 
 const stands = ({ year, iced }) => year < 6 || iced;
 export const windmill = {
-  id: 'windmill', name: 'St Swithin’s Mill', on: [8, 'Jul'], out: 360, tells: 'It burns in Year VI, unless there is ice in its cellar.', solid: [[0, 0, 10]],
   build(m, state) {
     if (!stands(state)) {
       m.paint('#4a3a3c', STONE).turned([[10, 0], [8.4, 15]], 12); m.round(12, 8.4, (i) => m.at(0, 14.6, 0, () => m.slab([[-2.2, 0], [2.2, 0], [i % 2 ? 1.6 : -1.2, 3 + ((i * 7) % 5) * 1.4]], 0.9)));

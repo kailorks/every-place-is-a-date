@@ -1,5 +1,6 @@
 // Rides the real land with the real legs: for a spread of places and dates, goes each of the three ways the card offers,
-// and compares the time the card promised with the time it took. Nothing is drawn.
+// and compares the time the card promised with the time it took. As in the game, the way is asked for again three times a second
+// from wherever the rider has got to. Nothing is drawn.
 // node proof/ride-each-way-and-time-it.mjs [how many journeys]
 import { Journey } from '../game/src/keep/the-journey-so-far.js';
 import { Land } from '../game/src/land/the-whole-land-put-together.js';
@@ -22,9 +23,10 @@ const world = () => ({ rides: journey.rides, winterIn: (y) => journey.winterIn(y
 /** Rides along the points, looking a little way ahead, as anybody would who follows the arrows. */
 function ride(from, year, target, which) {
   journey.calendar.year = year; journey.calendar.day = from; land.dress(true); const walker = new Walker(land.ground, land.forWalking()), saddle = new Saddle(journey, walker, quiet), p = roadPlace(from); walker.put(p.x, p.z, roadHeading(from)); saddle.dry = 'hare'; saddle.sit('hare');
-  const here = { x: p.x, z: p.z, day: from, year }, way = threeWays(here, target)[which]; if (!way.open) return null; const price = priceOf(way, world()), pts = way.points; let i = 0, t = 0, stuck = 0, held = 0; const dt = 1 / 30;
+  const here = { x: p.x, z: p.z, day: from, year }, way = threeWays(here, target)[which]; if (!way.open) return null; const price = priceOf(way, world()); let pts = way.points, id = way.id, left = Math.abs(way.days), i = 0, t = 0, step = 0, stuck = 0, held = 0; const dt = 1 / 30;
+  const askAgain = () => { const again = threeWays({ x: walker.x, z: walker.z, day: journey.calendar.day, year: journey.calendar.year }, target); const on = () => again.find((w) => w.id === id); let v = on(); if (left < 40 && Math.abs(v.days) > 320) { id = id === 'on' ? 'back' : 'on'; v = on(); } left = Math.abs(v.days); pts = v.points; i = 0; };
   while (t < price.seconds * 3 + 60) {
-    while (i < pts.length - 1 && Math.hypot(pts[i].x - walker.x, pts[i].z - walker.z) < 9) i++; const q = pts[i], dx = q.x - walker.x, dz = q.z - walker.z, d = Math.hypot(dx, dz); if (i === pts.length - 1 && d < 7) break;
+    if (++step % 9 === 0) askAgain(); while (i < pts.length - 1 && Math.hypot(pts[i].x - walker.x, pts[i].z - walker.z) < 9) i++; const q = pts[i], dx = q.x - walker.x, dz = q.z - walker.z, d = Math.hypot(dx, dz) || 1e-6; if (i === pts.length - 1 && d < 7) break;
     const want = stuck > 0.6 ? { x: (dx * 0.5 - dz * (t % 6 < 3 ? 1 : -1)) / d, z: (dz * 0.5 + dx * (t % 6 < 3 ? 1 : -1)) / d } : { x: dx / d, z: dz / d }, leap = stuck > 0.25; held = leap ? held + dt : 0; const release = held > 0.7; if (release) held = 0;
     const day = dayAt(walker.x, walker.z), out = journey.calendar.stepsOut(day); if (out) return { price, t: NaN, at: 'edge of the years' }; journey.walkTo(day); walker.world = land.forWalking(); const gone = walker.step(dt, want, false, leap && !release, release); saddle.tick(dt, 1); stuck = gone < 0.04 ? Math.min(3, stuck + dt) : Math.max(0, stuck - dt * 1.5); t += dt; if (Math.round(t * 30) % 60 === 0) land.dress();
   }

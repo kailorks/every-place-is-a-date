@@ -1,8 +1,9 @@
 // TWELVEMONTH. An open world one year long, laid round a lake. Every place is a date.
 // Walk on and it is next year. Walk back and it is last year. Whatever you carry, plant or meet has the age the date gives it.
+import { Dial } from './map/a-map-that-matches-the-world.js';
+import { Play } from './play/a-year-in-the-life-of-tib.js';
 import { Journey } from './keep/the-journey-so-far.js';
 import { Land } from './land/the-whole-land-put-together.js';
-import { Play } from './play/a-year-in-the-life-of-tib.js';
 import { prepareFolk } from './people/thirty-six-folk.js';
 import { roundTheShore, overTheGate } from './feel/the-eye-that-sees-the-whole-year.js';
 import { Page } from './screens/the-page-over-the-picture.js';
@@ -27,7 +28,7 @@ let book = null; show('loading'); await breathe();
 const journey = new Journey(kept ?? {}); journey.met = new Set(kept?.met ?? []); journey.knowsPin = kept?.knowsPin;
 const picture = new PictureMaker(canvas, fine), land = new Land(journey); let laid = 0; for (const piece of land.lay()) { title.tell(piece, laid++ / 9); await breathe(); }
 title.tell('everything you can carry', 6 / 9); await breathe(); await paintPortraits(picture.renderer); title.tell('Tib', 7 / 9); await breathe(); play = new Play(journey, page, sound, land, innerWidth / innerHeight); for (const id of kept?.learnt ?? []) play.learnt.add(id);
-title.tell('the map', 8 / 9); await breathe(); page.begin(play); book = new Book(play); fit(); await picture.warm(land.scene, play.eye.camera); show('title');
+title.tell('the map', 8 / 9); await breathe(); page.begin(play, new Dial(land.ground)); book = new Book(play); fit(); await picture.warm(land.scene, play.eye.camera); show('title');
 
 function afresh() { takeBookmarkOut(); location.reload(); }
 function begin(fresh) { sound.wake(); if (fresh && kept) { afresh(); return; } if (!page.keeps) { page.keeps = true; page.head.say('Walk round the lake and a year goes by', 12); page.openCall(14); } show('play'); }

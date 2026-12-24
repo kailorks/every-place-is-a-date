@@ -3,7 +3,6 @@ import { STONE, TILE, GOLD, GLOW, PLANK } from './the-mason.js';
 
 const TOWERS = [[-26, 15, 6.4, 34, 24], [26, 15, 6.4, 34, 24], [-26, -13, 6, 36, 22], [26, -13, 6, 36, 22], [-9.5, 16.5, 4.6, 32, 20], [9.5, 16.5, 4.6, 32, 20], [-13, -4, 6.6, 52, 26], [13, -4, 6.6, 48, 24], [0, -8, 8.2, 62, 30], [-17.5, 5, 3.4, 44, 17], [17.5, 5, 3.4, 42, 17], [0, 4, 3.2, 50, 15]];
 export const castle = {
-  id: 'castle', name: 'Michaelmas Castle', on: [27, 'Sep'], out: 414, tells: 'One more roof is gilded every year.', solid: [[0, 2, 17], [-20, 2, 14], [20, 2, 14]],
   build(m, { year }) {
     m.paint('#c7ab84', STONE).box(76, 23, 52, { top: 0.84, y: -18 }); m.at(0, 4, 1, () => { m.paint('#fbf1dc', STONE).box(52, 20, 28); m.battlements(52, 28, 20); });
     m.at(0, 4, -5, () => { m.paint('#f4e6c8', STONE).box(30, 40, 16); m.paint('#3b5fa6', TILE).roof(30, 16, 17, 40); });

@@ -1,14 +1,14 @@
 // 1 August. A causeway of twelve arches over the gorge, one built each year. Perkin the mason's boy will finish it,
 // if somebody shows him how while he is still a boy. Until the gorge is spanned the brave may leap the gap.
+import { landmarkNamed } from './landmarks-that-pull-you-forward.js';
 import { STONE, PLANK, GOLD, CLOTH } from './the-mason.js';
 import { dayNamed, angleOfDay } from '../date/every-place-is-a-date.js';
 
-export const ARCHES = { from: dayNamed(23, 'Jul'), to: dayNamed(16, 'Aug'), out: 356, top: 46, count: 12, wide: 8 };
+export const ARCHES = { from: dayNamed(23, 'Jul'), to: dayNamed(16, 'Aug'), out: landmarkNamed('arches').out, top: 46, count: 12, wide: 8 };
 export const archesBuilt = ({ year, taught }) => (taught ? year : Math.min(4, year));
 export const SPAN = ((ARCHES.to - ARCHES.from) * angleOfDay(1) * ARCHES.out) / ARCHES.count;
 
 export const arches = {
-  id: 'arches', name: 'The Lammas Arches', on: [4, 'Aug'], out: ARCHES.out, tells: 'One more arch stands every year, if Perkin was taught.', level: 0, solid: [],
   build(m, state) {
     const built = archesBuilt(state), T = ARCHES.top, half = (ARCHES.count * SPAN) / 2;
     // laid out along the round of the year, so it bends with the shore

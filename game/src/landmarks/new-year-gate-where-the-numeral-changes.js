@@ -9,7 +9,6 @@ export function numeral(m, year, tall, thick = tall * 0.11) {
   for (const c of letters) { const mid = x + (WIDE[c] / 2) * tall; for (const [a, b] of STROKES[c]) m.pole([mid + a[0] * tall, a[1] * tall, 0], [mid + b[0] * tall, b[1] * tall, 0], thick, thick, 6); for (const s of [0, 1]) if (c === 'I') m.at(mid, s * tall - thick * 0.5, 0, () => m.box(tall * 0.34, thick, thick * 1.7)); x += (WIDE[c] + 0.16) * tall; }
 }
 export const gate = {
-  id: 'gate', name: 'The New Year Gate', on: [1, 'Jan'], out: 315, tells: 'The numeral on it is the year you are walking into.', solid: [[0, -11.6, 6.6], [0, 11.6, 6.6]],
   build(m, { year }) { // the road runs along x, so the towers stand either side of it in z
     m.at(0, 0, 0, () => {
       for (const s of [-1, 1]) m.at(s * 11.6, -1, 0, () => { m.paint('#aeb4d2', STONE).box(13, 5, 13, { top: 0.93 }); m.paint('#e9e4f0', STONE).box(10.6, 41, 10.6, { y: 4, top: 0.94 }); m.paint('#aeb4d2', STONE).box(12.4, 2, 12.4, { y: 43 }); m.at(0, 0, 0, () => m.battlements(12, 12, 45, 1.5, 2, 1)); m.paint('#3a4b9a', TILE).at(0, 45, 0, () => m.spire(6.4, 21, 4, 0, 0.1), { turn: Math.PI / 4 }); m.paint('#ffd45e', GOLD).at(0, 67, 0, () => m.ball(1.2)); m.paint('#ffc24a', GLOW); for (const z of [-1, 1]) for (const y of [16, 28]) m.at(0, y, z * 5.35, () => m.box(1.6, 4, 0.5)); });

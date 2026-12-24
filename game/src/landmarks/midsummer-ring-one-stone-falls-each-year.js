@@ -4,7 +4,6 @@ import { dice } from '../land/noise-that-never-changes.js';
 
 const FALLS = [4, 9, 1, 7, 11, 3, 6, 0, 10, 2, 8, 5];
 export const ring = {
-  id: 'ring', name: 'The Midsummer Ring', on: [24, 'Jun'], out: 392, tells: 'One stone falls every year.', solid: [[0, 0, 5]],
   build(m, { year }) {
     const down = new Set(FALLS.slice(0, year - 1)), roll = dice(24);
     m.round(12, 27, (i) => {

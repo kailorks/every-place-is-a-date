@@ -83,7 +83,7 @@ export class Tracks {
   thump(w, hard) { for (let i = 0; i < 9; i++) this.puff(w, 1, Math.min(1.4, 0.5 + hard * 0.05), Math.cos(i * 0.7) * 0.9, Math.sin(i * 0.7) * 0.9); }
   puff(w, many, big, ahead = 0, side = null) {
     const fx = Math.sin(w.heading), fz = -Math.cos(w.heading), paint = this.dustAt(w);
-    for (let i = 0; i < many; i++) { const k = this.nextPuff++, s = side ?? (((k * 0.618) % 1) - 0.5) * 1.3, j = (k * 0.377) % 1; this.puffs[k % PUFFS] = { x: w.x + fx * ahead - fz * s, y: w.y + 0.15, z: w.z + fz * ahead + fx * s, vx: fx * w.speed * 0.25 - fz * s * 1.6, vy: 1.5 + j * 1.6, vz: fz * w.speed * 0.25 + fx * s * 1.6, born: this.clock, keep: 0.55 + j * 0.5, big: big * (0.6 + j * 0.7), floor: w.y }; this.balls.setColorAt(k % PUFFS, colour.set(paint)); }
+    for (let i = 0; i < many; i++) { const k = this.nextPuff++, s = side ?? (((k * 0.618) % 1) - 0.5) * 1.3, j = (k * 0.377) % 1; this.puffs[k % PUFFS] = { x: w.x + fx * ahead - fz * s, y: w.y + 0.15, z: w.z + fz * ahead + fx * s, vx: fx * w.speed * 0.25 - fz * s * 1.6, vy: 0.7 + j * 0.9, vz: fz * w.speed * 0.25 + fx * s * 1.6, born: this.clock, keep: 0.55 + j * 0.5, big: big * (0.6 + j * 0.7), floor: w.y }; this.balls.setColorAt(k % PUFFS, colour.set(paint)); }
     this.balls.instanceColor.needsUpdate = true;
   }
   settle() {

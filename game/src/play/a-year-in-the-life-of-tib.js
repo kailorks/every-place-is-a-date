@@ -2,10 +2,13 @@
 import * as THREE from '../../vendor/three.module.min.js';
 import { dayAt, dateInWords, daysBetween } from '../date/every-place-is-a-date.js';
 import { ROMAN } from '../date/walk-round-and-a-year-goes-by.js';
-import { roadPlace, roadHeading } from '../land/where-the-road-runs.js';
-import { Walker } from '../feel/movement-that-has-weight.js';
 import { Eye } from '../feel/a-camera-that-frames-the-distance.js';
+import { Walker } from '../feel/movement-that-has-weight.js';
+import { Choosing } from './which-way-round-will-you-go.js';
+import { Noticing } from '../notice/what-the-far-shore-shows-you.js';
+import { GoldArrows } from '../route/gold-arrows-along-the-way.js';
 import { Tracks } from '../feel/the-tracks-you-leave.js';
+import { roadPlace, roadHeading } from '../land/where-the-road-runs.js';
 import { Company } from '../rides/who-is-carrying-you.js';
 import { Waiting } from '../rides/where-each-mount-waits.js';
 import { Luggage } from '../rides/what-rides-along-with-you.js';
@@ -15,9 +18,6 @@ import { gatherFolk, minglefolk } from '../people/thirty-six-folk.js';
 import { LIFELINES } from '../ripen/what-you-carry-ages-as-you-walk.js';
 import { ALL_WISHES } from '../keep/the-journey-so-far.js';
 import { article } from '../wishes/how-a-wish-is-answered.js';
-import { Noticing } from '../notice/what-the-far-shore-shows-you.js';
-import { GoldArrows } from '../route/gold-arrows-along-the-way.js';
-import { Choosing } from './which-way-round-will-you-go.js';
 import { Reach } from './what-is-within-reach.js';
 import { Cold } from './winter-takes-your-warmth.js';
 import { cap } from '../screens/pen-and-vellum.js';
@@ -67,7 +67,12 @@ export class Play {
     if (how === 'frozen') { const h = this.cold.carriedIn(w); this.saddle.dry = 'foot'; this.saddle.sit('foot'); this.eye.snap(w); this.page.blink(`You wake by the fire at ${h.name}`, h.lost.length ? 'What you were carrying is lost' : `It is ${dateInWords(h.day)}, Year ${ROMAN[h.year]}`); this.land.dress(); this.think = 0; }
     for (const t of j.drip(dt)) { this.words.tellNews(`Your ${LIFELINES[t.kind].name.toLowerCase()} has melted`, ''); this.think = 0; }
   }
-  tookUp(t, stage) { this.words.tellNews(`${cap(article(stage.title))}`, 'gold'); this.sound?.pick(); const now = this.choosing.wish; if (!now?.want || now.want[0] !== t.kind) { const w = ALL_WISHES.find((x) => !this.journey.done[x.id] && !x.small && x.want?.[0] === t.kind); if (w) this.follow(w.id); } this.think = 0; }
+  /** Something new in the pack. The way changes to whoever wants it, unless you are already carrying what you set out with: then it waits behind the R key. */
+  tookUp(t, stage) {
+    const now = this.choosing.wish, busy = now.want && this.choosing.holds(now), w = ALL_WISHES.find((x) => !this.journey.done[x.id] && !x.small && x.want?.[0] === t.kind), other = w && w !== now;
+    this.words.tellNews(cap(article(stage.title)) + (busy && other ? '<small><kbd>R</kbd> who wants it</small>' : ''), 'gold'); this.sound?.pick();
+    if (other && !busy) this.follow(w.id); else if (other) this.choosing.waiting = w.id; this.think = 0;
+  }
   follow(id, met = false) { if (met) this.journey.met.add(id); this.choosing.follow(id); this.page.openCall(); this.think = 0; }
   answered(w, r) {
     const j = this.journey; if (!r.finished) { this.words.say(w.who, `${r.count} of ${w.times}. ${w.ages ? 'Come back at another age.' : 'Come back in another year.'}`, 4.5, 'glad'); this.sound?.pick(); this.land.dress(); this.think = 0; return; }
