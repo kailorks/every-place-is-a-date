@@ -19,13 +19,13 @@ export class Rings {
     g.beginPath(); g.arc(0, 0, S * 0.499, 0, 7); g.fillStyle = '#1f2f78'; g.fill(); g.beginPath(); g.arc(0, 0, S * 0.499 - 4, 0, 7); g.lineWidth = 6; g.strokeStyle = '#f2b92e'; g.stroke();
     for (let y = 1; y <= 12; y++) {
       const r0 = this.inner + 5 + (y - 1) * s, r1 = r0 + s - 2.5;
-      for (const m of MONTHS) { const seen = j.pages.has(`${y}-${m.index}`), c = paintOn(m.middle, m.index > 8 && m.index < 11 ? 'leaf' : 'grass'); this.arc(m.from + 0.35, m.to - 0.35, r0, r1); g.fillStyle = css(seen ? c : pale(c, 0.72)); g.fill(); }
+      for (const m of MONTHS) { const seen = j.pages.has(`${y}-${m.index}`), c = paintOn(m.middle, m.index > 8 && m.index < 11 ? 'leaf' : 'grass'); this.arc(m.from + 0.35, m.to - 0.35, r0, r1); g.fillStyle = css(seen ? c : pale(c, 0.5)); g.fill(); }
       const w = j.winterIn(y); this.arc(w.starts, DAYS_ROUND + w.ends, r0, r1); g.fillStyle = 'rgba(250,253,255,0.93)'; g.fill();
-      for (const m of MONTHS) if (j.pages.has(`${y}-${m.index}`)) { const [x, z] = this.at(y, m.middle); g.beginPath(); g.arc(x, z, s * 0.24, 0, 7); g.fillStyle = '#f2a81e'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#5a2a12'; g.stroke(); }
+      for (const m of MONTHS) if (j.pages.has(`${y}-${m.index}`)) { const [x, z] = this.at(y, m.middle); g.beginPath(); g.arc(x, z, s * 0.3, 0, 7); g.fillStyle = '#f2a81e'; g.fill(); g.lineWidth = 2; g.strokeStyle = '#5a2a12'; g.stroke(); }
     }
     g.drawImage(this.land, -this.inner, -this.inner, this.inner * 2, this.inner * 2); g.beginPath(); g.arc(0, 0, this.inner, 0, 7); g.lineWidth = 6; g.strokeStyle = '#f2b92e'; g.stroke();
     const k = this.inner / REACH, now = j.winterIn(j.year); g.save(); g.beginPath(); g.arc(0, 0, this.inner - 3, 0, 7); g.clip(); g.fillStyle = 'rgba(246,250,255,0.82)'; this.arc(now.starts, DAYS_ROUND + now.ends, 0, this.inner); g.fill(); g.restore();
-    g.fillStyle = '#ffe08a'; g.font = `700 ${S * 0.031}px "Grenze Gotisch"`; g.textAlign = 'center'; g.textBaseline = 'middle'; for (const m of MONTHS) { const a = up(m.middle), r = S * 0.4775, low = Math.sin(a) > 0.2; g.save(); g.translate(Math.cos(a) * r, Math.sin(a) * r); g.rotate(a + (low ? -Math.PI / 2 : Math.PI / 2)); g.fillText(m.name, 0, 1); g.restore(); }
+    g.fillStyle = '#ffe08a'; g.font = `700 ${S * 0.035}px "Grenze Gotisch"`; g.textAlign = 'center'; g.textBaseline = 'middle'; for (const m of MONTHS) { const a = up(m.middle), r = S * 0.4775, low = Math.sin(a) > 0.2; g.save(); g.translate(Math.cos(a) * r, Math.sin(a) * r); g.rotate(a + (low ? -Math.PI / 2 : Math.PI / 2)); g.fillText(m.name, 0, 1); g.restore(); }
     for (const v of VILLAGES) { g.fillStyle = '#fff4dc'; g.strokeStyle = '#2a1c24'; g.lineWidth = 3; g.beginPath(); g.rect(v.x * k - 6, v.z * k - 6, 12, 12); g.fill(); g.stroke(); }
     for (const l of GREAT) { g.beginPath(); g.moveTo(l.x * k, l.z * k - 15); g.lineTo(l.x * k + 11, l.z * k + 9); g.lineTo(l.x * k - 11, l.z * k + 9); g.closePath(); g.lineWidth = 5; g.strokeStyle = '#2a1c24'; g.stroke(); g.fillStyle = '#e0402c'; g.fill(); }
     if (ways) ways.forEach((w, i) => { if (w.open) this.way(j, w, i === chosen, k); });
